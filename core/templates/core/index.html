@@ -1,0 +1,247 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}DISCRETE – Student Complaint & Recommendation System{% endblock %}
+
+{% block content %}
+
+<style>
+  html, body { overflow-x: hidden; }
+
+  /* spacing anchor */
+  .hero { scroll-margin-top: 80px; }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color:#0d6efd;
+  }
+
+  .card-hover{ transition: transform .15s ease, box-shadow .15s ease; }
+  .card-hover:hover{ transform: translateY(-2px); }
+
+  /* Utility: "auto width from sm and up" (Bootstrap doesn't include w-sm-auto) */
+  .w-sm-auto{ width:100%; }
+  @media (min-width: 576px){
+    .w-sm-auto{ width:auto; }
+  }
+
+  /* Hero image: keep safe on small screens */
+  .hero-illus{
+    width:100%;
+    max-width:520px;
+    height:auto;
+    object-fit:cover;
+  }
+
+  /* Mobile polish */
+  @media (max-width: 576px){
+    .hero h1{ font-size: 1.85rem; line-height: 1.2; }
+    .hero p{ font-size: 1rem; }
+    .section-pad{ padding: 2rem 0 !important; }
+    .btn-lg{ padding: .9rem 1rem; }
+  }
+</style>
+
+<!-- Hero -->
+<section class="hero pt-4 mt-3 pt-md-5 mt-md-5">
+  <div class="container section-pad">
+    <div class="row align-items-center g-4">
+
+      <div class="col-lg-6 order-2 order-lg-1">
+        <div class="d-flex flex-wrap gap-2 mb-3 justify-content-center justify-content-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-lock-fill me-1"></i> Secure
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-incognito me-1"></i> Anonymous option
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-graph-up-arrow me-1"></i> Trackable
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-3 text-center text-lg-start">
+          <i class="bi bi-megaphone-fill text-primary me-2"></i>
+          Voice Your Concerns,<br class="d-none d-md-block"> Shape the Future
+        </h1>
+
+        <p class="text-muted mb-4 text-center text-lg-start">
+          DISCRETE is the modern system for DIT students to submit complaints and recommendations efficiently and securely.
+        </p>
+
+        <div class="d-flex gap-3 flex-wrap justify-content-center justify-content-lg-start">
+          <a href="{% url 'get_started' %}" class="btn btn-primary btn-lg w-100 w-sm-auto">
+            Get Started <i class="bi bi-arrow-right-circle ms-1"></i>
+          </a>
+          <a href="#features" class="btn btn-outline-primary btn-lg w-100 w-sm-auto">
+            Learn More <i class="bi bi-chevron-down ms-1"></i>
+          </a>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="row text-center text-lg-start g-3 mt-4">
+          <div class="col-12 col-sm-4">
+            <div class="fw-bold fs-4">
+              <i class="bi bi-clock-history text-primary me-1"></i> 24/7
+            </div>
+            <div class="text-muted small">Access</div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="fw-bold fs-4">
+              <i class="bi bi-lock-fill text-primary me-1"></i> Private
+            </div>
+            <div class="text-muted small">Submissions</div>
+          </div>
+          <div class="col-12 col-sm-4">
+            <div class="fw-bold fs-4">
+              <i class="bi bi-lightning-fill text-primary me-1"></i> Fast
+            </div>
+            <div class="text-muted small">Routing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center order-1 order-lg-2">
+        <img
+          src="{% static 'img/DISCRETE_illustration.png' %}"
+          alt="DISCRETE illustration"
+          class="img-fluid rounded-4 shadow hero-illus"
+          loading="lazy"
+        >
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="section-pad bg-white">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-2">
+      <i class="bi bi-stars text-primary me-2"></i>Why DISCRETE?
+    </h2>
+    <p class="text-muted mb-4 mb-md-5">Built for students. Designed for transparency and trust.</p>
+
+    <div class="row g-3 g-md-4">
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-light rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-5 text-primary mb-3">
+            <i class="bi bi-pencil-square"></i>
+          </div>
+          <h5 class="fw-semibold">
+            <i class="bi bi-chat-left-text me-1"></i> Submit Complaints
+          </h5>
+          <p class="text-muted mb-0">
+            Report academic or administrative issues securely, anonymously or identified.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-light rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-5 text-primary mb-3">
+            <i class="bi bi-lightbulb-fill"></i>
+          </div>
+          <h5 class="fw-semibold">
+            <i class="bi bi-emoji-smile me-1"></i> Provide Recommendations
+          </h5>
+          <p class="text-muted mb-0">
+            Share ideas to improve student life, services, and facilities.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-light rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-5 text-primary mb-3">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h5 class="fw-semibold">
+            <i class="bi bi-check-circle me-1"></i> Secure & Transparent
+          </h5>
+          <p class="text-muted mb-0">
+            Protected submissions with full status tracking and accountability.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it Works -->
+<section id="how" class="section-pad" style="background-color:#f8fafc;">
+  <div class="container">
+    <div class="text-center mb-4 mb-md-5">
+      <h2 class="fw-bold mb-2">
+        <i class="bi bi-gear-fill text-primary me-2"></i>How it Works
+      </h2>
+      <p class="text-muted mb-0">Three simple steps to submit and track your case.</p>
+    </div>
+
+    <div class="row g-3 g-md-4">
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-white rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-6 text-primary mb-3">
+            <i class="bi bi-ui-checks-grid"></i>
+          </div>
+          <h5 class="fw-semibold">Choose Report Type</h5>
+          <p class="text-muted mb-0">Anonymous or Identified—pick what feels safest for you.</p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-white rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-6 text-primary mb-3">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+          <h5 class="fw-semibold">Submit Details</h5>
+          <p class="text-muted mb-0">Add category, description, and optional attachments.</p>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="p-4 bg-white rounded-4 shadow-sm h-100 card-hover">
+          <div class="display-6 text-primary mb-3">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+          <h5 class="fw-semibold">Track Progress</h5>
+          <p class="text-muted mb-0">Follow status updates until the case is resolved.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="cta rounded-4 p-4 p-md-5 text-center bg-light">
+      <h3 class="fw-bold mb-2">
+        <i class="bi bi-send-check-fill text-primary me-2"></i>
+        Ready to submit a case?
+      </h3>
+      <p class="text-muted mb-4">Start now and help improve student life at DIT.</p>
+      <a href="{% url 'get_started' %}" class="btn btn-primary btn-lg w-100 w-sm-auto">
+        Start Reporting <i class="bi bi-arrow-right-circle ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="section-pad bg-white">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-2">
+      <i class="bi bi-envelope-fill text-primary me-2"></i>
+      Get in Touch
+    </h2>
+    <p class="text-muted mb-4">
+      Have questions or feedback? Reach out to the DISCRETE support team.
+    </p>
+    <a href="mailto:support@discrete.com" class="btn btn-primary btn-lg w-100 w-sm-auto">
+      <i class="bi bi-envelope me-1"></i> Contact Support
+    </a>
+  </div>
+</section>
+
+{% endblock %}

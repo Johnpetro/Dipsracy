@@ -1,0 +1,192 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Escalations | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header -->
+  <section class="mb-3">
+    <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-2">
+      <div class="min-w-0">
+        <h4 class="fw-bold mb-1 text-truncate">
+          <i class="bi bi-exclamation-triangle me-2 text-danger"></i>Escalated Cases
+        </h4>
+        <div class="text-muted small">
+          High/Urgent cases that are not yet resolved.
+        </div>
+      </div>
+
+      <a href="{% url 'admin_cases' %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+        <i class="bi bi-folder2-open me-1"></i> All Cases
+      </a>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="bg-white p-3 p-md-4 card-soft mb-3">
+    <form method="get" class="row g-2 g-md-3 align-items-center">
+
+      <!-- Search -->
+      <div class="col-12 col-lg-6">
+        <div class="input-group">
+          <span class="input-group-text bg-light">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text"
+                 name="q"
+                 value="{{ q|default:'' }}"
+                 class="form-control"
+                 placeholder="Search by ref, title, category, student...">
+        </div>
+      </div>
+
+      <!-- Priority -->
+      <div class="col-12 col-lg-3">
+        <select name="priority" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not request.GET.priority %}selected{% endif %}>All Priority</option>
+          <option value="high" {% if request.GET.priority == "high" %}selected{% endif %}>High</option>
+          <option value="urgent" {% if request.GET.priority == "urgent" %}selected{% endif %}>Urgent</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div class="col-12 col-lg-3">
+        <div class="d-grid d-sm-flex gap-2">
+          <button class="btn btn-danger rounded-3 w-100" type="submit">
+            <i class="bi bi-funnel me-1"></i> Filter
+          </button>
+          <a href="{% url 'admin_escalations' %}" class="btn btn-outline-secondary rounded-3 w-100">
+            Reset
+          </a>
+        </div>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Escalations Table -->
+  <section class="bg-white p-3 p-md-4 card-soft">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h5 class="fw-semibold mb-0">
+        <i class="bi bi-fire me-2 text-danger"></i>Escalated Cases
+      </h5>
+      <span class="badge rounded-pill text-bg-danger">
+        {{ escalations_count|default:"0" }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width:180px;">Ref</th>
+            <th style="min-width:280px;">Title</th>
+            <th style="min-width:140px;">Priority</th>
+            <th style="min-width:140px;">Status</th>
+            <th style="min-width:180px;">Updated</th>
+            <th class="text-end" style="min-width:120px;">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        {% if page_obj and page_obj.object_list %}
+          {% for case in page_obj.object_list %}
+          <tr>
+            <td class="mono fw-semibold">{{ case.ref_code }}</td>
+
+            <td>
+              <div class="fw-medium">{{ case.title|default:"(No title)" }}</div>
+              <div class="text-muted small">
+                {{ case.created_at|date:"M d, Y H:i" }}
+                {% if case.category %} • {{ case.category }}{% endif %}
+              </div>
+            </td>
+
+            <td>
+              {% if case.priority == "Urgent" %}
+                <span class="badge text-bg-danger">Urgent</span>
+              {% elif case.priority == "High" %}
+                <span class="badge text-bg-warning">High</span>
+              {% elif case.priority == "Normal" %}
+                <span class="badge text-bg-secondary">Normal</span>
+              {% elif case.priority == "Low" %}
+                <span class="badge text-bg-info">Low</span>
+              {% else %}
+                <span class="badge text-bg-light border text-dark">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if case.status == "RECEIVED" %}
+                <span class="badge text-bg-primary">Received</span>
+              {% elif case.status == "IN_REVIEW" %}
+                <span class="badge text-bg-warning">In Review</span>
+              {% elif case.status == "RESOLVED" %}
+                <span class="badge text-bg-success">Resolved</span>
+              {% elif case.status == "REJECTED" %}
+                <span class="badge text-bg-danger">Rejected</span>
+              {% elif case.status == "SUBMITTED" %}
+                <span class="badge text-bg-primary">Submitted</span>
+              {% elif case.status == "DRAFT" %}
+                <span class="badge text-bg-secondary">Draft</span>
+              {% else %}
+                <span class="badge text-bg-light border text-dark">Unknown</span>
+              {% endif %}
+            </td>
+
+            <td class="text-muted small">
+              {{ case.updated_at|date:"M d, Y H:i" }}
+            </td>
+
+            <td class="text-end">
+              <a href="{% url 'admin_case_detail' case.ref_code %}"
+                 class="btn btn-sm btn-outline-danger rounded-3">
+                Open <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-check-circle fs-4 d-block mb-2"></i>
+              No escalated cases found.
+            </td>
+          </tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination (keeps filters) -->
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+      <div class="text-muted small">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </div>
+
+      <div class="d-flex gap-2 ms-auto">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-sm btn-outline-secondary rounded-3"
+             href="?q={{ q|urlencode }}&priority={{ request.GET.priority|default:'' }}&page={{ page_obj.previous_page_number }}">
+            <i class="bi bi-arrow-left"></i>
+            <span class="d-none d-sm-inline ms-1">Prev</span>
+          </a>
+        {% endif %}
+
+        {% if page_obj.has_next %}
+          <a class="btn btn-sm btn-outline-secondary rounded-3"
+             href="?q={{ q|urlencode }}&priority={{ request.GET.priority|default:'' }}&page={{ page_obj.next_page_number }}">
+            <span class="d-none d-sm-inline me-1">Next</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </section>
+
+</div>
+{% endblock %}

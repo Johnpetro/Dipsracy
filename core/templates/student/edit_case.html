@@ -1,0 +1,497 @@
+{% extends "student/layouts/student_base.html" %}
+{% load static %}
+
+{% block title %}Edit Draft {{ case.ref_code }} | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  @media (max-width: 576px){
+    .container-fluid{padding-left:12px;padding-right:12px;}
+  }
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .badge-row .badge{white-space:normal;text-align:left;}
+
+  .choice-btn{border-radius:1rem;padding:1rem;text-align:left;}
+  @media (max-width: 576px){ .choice-btn{padding:.9rem;} }
+
+  /* Buttons full-width on mobile */
+  .action-btns{display:flex;flex-direction:column;gap:.75rem;}
+  @media (min-width: 768px){
+    .action-btns{flex-direction:row;gap:1rem;}
+  }
+  @media (max-width: 767.98px){
+    .action-btns .btn, .action-btns form{width:100%;}
+    .action-btns form button{width:100%;}
+  }
+
+  /* Sidebar cards sticky only on desktop */
+  @media (min-width: 992px){
+    .tips-sticky{position:sticky; top:90px;}
+  }
+</style>
+
+<div class="container-fluid">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4 mb-3">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'my_cases' %}">My Cases</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'case_detail' case.ref_code %}">{{ case.ref_code }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Edit Draft</li>
+      </ol>
+    </nav>
+
+    <div class="row g-3 g-lg-4 align-items-start align-items-lg-center">
+      <div class="col-12 col-lg-8">
+        <div class="badge-row mb-3">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-pencil-square me-1"></i> Editing draft
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-lock me-1"></i> Not yet submitted
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2">Edit Draft Case</h1>
+        <p class="text-muted mb-0">
+          Update your draft, then confirm submission from the case details page.
+        </p>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 p-3 p-md-4 card-soft">
+          <div class="text-muted small">Logged in as</div>
+          <div class="fw-bold text-break">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </div>
+
+          <div class="text-muted small mt-2">Reg No</div>
+          <div class="mono fw-semibold">
+            {{ request.user.profile.reg_no|default:"DIT/----/----" }}
+          </div>
+
+          <div class="text-muted small mt-2">Email</div>
+          <div class="fw-semibold text-break">
+            {{ request.user.email|default:"student@dit.ac.tz" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <section>
+    <div class="row g-3 g-lg-4">
+
+      <!-- Form -->
+      <div class="col-12 col-lg-8">
+        <div class="bg-white rounded-4 p-3 p-md-5 card-soft">
+          <h2 class="fw-bold h4 mb-1">Case Details</h2>
+          <p class="text-muted mb-4">Fields marked with <span class="text-danger">*</span> are required.</p>
+
+          {% if form and form.errors %}
+            <div class="alert alert-danger rounded-4">
+              <div class="fw-semibold mb-1">Please fix the errors below:</div>
+              <ul class="mb-0">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form id="caseForm" method="post" action="{% url 'case_edit' case.ref_code %}"
+                enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- Case Type -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Case Type <span class="text-danger">*</span></label>
+              <div class="row g-2">
+                <div class="col-12 col-md-6">
+                  <input class="btn-check" type="radio" name="case_type" id="typeComplaint" value="Complaint"
+                         {% if form.initial.case_type == "Complaint" or case.case_type == "Complaint" %}checked{% endif %}>
+                  <label class="btn btn-outline-primary w-100 choice-btn" for="typeComplaint">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-exclamation-triangle"></i>
+                      <div>
+                        <div class="fw-semibold">Complaint</div>
+                        <div class="small text-muted">Report a problem or concern</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <input class="btn-check" type="radio" name="case_type" id="typeRecommendation" value="Recommendation"
+                         {% if form.initial.case_type == "Recommendation" or case.case_type == "Recommendation" %}checked{% endif %}>
+                  <label class="btn btn-outline-primary w-100 choice-btn" for="typeRecommendation">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-lightbulb"></i>
+                      <div>
+                        <div class="fw-semibold">Recommendation</div>
+                        <div class="small text-muted">Suggest an improvement</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div class="form-text">Choose what best matches your submission.</div>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-4">
+              <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select id="category" name="category" class="form-select" required>
+                <option value="" disabled {% if not form.initial.category and not case.category %}selected{% endif %}>Select a category</option>
+
+                {% for val, label in form.fields.category.choices %}
+                  {% if val %}
+                    <option value="{{ val }}"
+                      {% if form.initial.category == val %}selected
+                      {% elif case.category == val %}selected
+                      {% endif %}>
+                      {{ label }}
+                    </option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">Please select a category.</div>
+            </div>
+
+            <!-- Issue Type (Complaint only) -->
+            <div class="mb-4 d-none" id="issueWrap">
+              <label for="issue_type" class="form-label fw-semibold">
+                Issue Type <span class="text-danger">*</span>
+              </label>
+
+              <select id="issue_type" name="issue_type" class="form-select"
+                      data-current="{{ case.issue_type|default:'' }}">
+                <option value="" selected disabled>Select issue type</option>
+              </select>
+              <div class="invalid-feedback">Please select an issue type.</div>
+            </div>
+
+            <!-- Details -->
+            <div id="detailsWrap" class="{% if form.initial.category or case.category %}{% else %}d-none{% endif %}">
+
+              <!-- Priority -->
+              <div class="mb-4" id="priorityWrap">
+                <label class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+                <select id="priority" name="priority" class="form-select">
+                  <option value="" disabled>Select priority</option>
+                  <option value="Low" {% if case.priority == "Low" %}selected{% endif %}>Low</option>
+                  <option value="Normal" {% if case.priority == "Normal" or not case.priority %}selected{% endif %}>Normal</option>
+                  <option value="High" {% if case.priority == "High" %}selected{% endif %}>High</option>
+                  <option value="Urgent" {% if case.priority == "Urgent" %}selected{% endif %}>Urgent</option>
+                </select>
+                <div class="invalid-feedback">Please select a priority.</div>
+                <div class="form-text">Use “Urgent” only for serious or time-critical issues.</div>
+              </div>
+
+              <!-- Title -->
+              <div class="mb-4">
+                <label for="title" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  class="form-control"
+                  placeholder="Short summary"
+                  minlength="5"
+                  maxlength="80"
+                  value="{{ case.title|default_if_none:'' }}"
+                  required
+                >
+                <div class="invalid-feedback">Please enter a clear title (5–80 characters).</div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-4">
+                <label for="description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                <textarea
+                  id="description"
+                  name="description"
+                  class="form-control"
+                  rows="6"
+                  placeholder="Explain clearly what happened or what you recommend."
+                  minlength="20"
+                  maxlength="1200"
+                  required
+                >{{ case.description|default_if_none:'' }}</textarea>
+
+                <div class="d-flex justify-content-between mt-1">
+                  <div class="invalid-feedback d-block" id="descError" style="display:none;">
+                    Please provide at least 20 characters.
+                  </div>
+                  <div class="small text-muted ms-auto">
+                    <span id="charCount">0</span>/1200
+                  </div>
+                </div>
+              </div>
+
+              <!-- Attachment -->
+              <div class="mb-4">
+                <label for="attachment" class="form-label fw-semibold">Attachment (optional)</label>
+
+                {% if case.attachment %}
+                  <div class="small text-muted mb-2 text-break">
+                    Current file: <span class="fw-semibold">{{ case.attachment.name }}</span>
+                  </div>
+                {% endif %}
+
+                <input class="form-control"
+                       type="file"
+                       id="attachment"
+                       name="attachment"
+                       accept=".jpg,.jpeg,.png,.webp,.pdf">
+                <div class="form-text">Upload a new file to replace the current one (optional).</div>
+              </div>
+
+              <!-- Consent -->
+              <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="consent" name="consent" required checked>
+                <label class="form-check-label" for="consent">
+                  I confirm this submission is truthful and I understand my identity is attached.
+                  <span class="text-danger">*</span>
+                </label>
+                <div class="invalid-feedback">You must confirm before saving.</div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="action-btns">
+                <button type="submit" class="btn btn-primary btn-lg rounded-3">
+                  Save Draft <i class="bi bi-save ms-1"></i>
+                </button>
+
+                <a href="{% url 'case_detail' case.ref_code %}" class="btn btn-outline-secondary btn-lg rounded-3">
+                  Cancel <i class="bi bi-x-circle ms-1"></i>
+                </a>
+              </div>
+
+            </div><!-- /detailsWrap -->
+          </form>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-12 col-lg-4">
+        <div class="tips-sticky">
+          <div class="bg-white rounded-4 p-4 card-soft mb-4">
+            <h5 class="fw-semibold mb-3"><i class="bi bi-info-circle me-2"></i>How draft works</h5>
+            <div class="small text-muted">
+              <div class="d-flex gap-2 mb-2">
+                <i class="bi bi-1-circle text-primary"></i>
+                <span>Edit and save as many times as needed.</span>
+              </div>
+              <div class="d-flex gap-2 mb-2">
+                <i class="bi bi-2-circle text-primary"></i>
+                <span>Confirm submission on the Case Details page.</span>
+              </div>
+              <div class="d-flex gap-2">
+                <i class="bi bi-3-circle text-primary"></i>
+                <span>After submission, you can’t edit or delete.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-4 p-4 card-soft">
+            <h5 class="fw-semibold mb-3"><i class="bi bi-lightbulb me-2"></i>Tips</h5>
+            <ul class="small text-muted mb-0 ps-3">
+              <li>Keep the title short and clear.</li>
+              <li>Choose the correct category.</li>
+              <li>Explain the issue in detail (20+ characters).</li>
+              <li>Attach proof if available (optional).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.getElementById("caseForm");
+
+  const typeComplaint = document.getElementById("typeComplaint");
+  const typeRecommendation = document.getElementById("typeRecommendation");
+
+  const categoryEl = document.getElementById("category");
+  const detailsWrap = document.getElementById("detailsWrap");
+
+  const priorityWrap = document.getElementById("priorityWrap");
+  const priorityEl = document.getElementById("priority");
+
+  const issueWrap = document.getElementById("issueWrap");
+  const issueEl = document.getElementById("issue_type");
+
+  const descEl = document.getElementById("description");
+  const charCount = document.getElementById("charCount");
+  const descError = document.getElementById("descError");
+
+  const ISSUE_OPTIONS = {
+    ACADEMIC: [
+      { value: "RESULT_NOT_SEEN", label: "Result not seen" },
+      { value: "MARKS_WRONG", label: "Marks are wrong" },
+      { value: "MISSING_CA", label: "CA marks missing" },
+      { value: "COURSE_NOT_REGISTERED", label: "Course not appearing / registration issue" },
+      { value: "EXAM_MALPRACTICE", label: "Unfair exam / misconduct" },
+      { value: "OTHER_ACADEMIC", label: "Other academic issue" },
+    ],
+    FINANCE: [
+      { value: "FEES_NOT_REFLECTED", label: "Fees payment not reflected" },
+      { value: "WRONG_BILLING", label: "Wrong billing / invoice" },
+      { value: "RECEIPT_ISSUE", label: "Receipt issue" },
+      { value: "REFUND_ISSUE", label: "Refund issue" },
+      { value: "OTHER_FINANCE", label: "Other finance issue" },
+    ],
+    DISCIPLINE: [
+      { value: "UNFAIR_TREATMENT", label: "Unfair treatment / bias" },
+      { value: "HARASSMENT", label: "Harassment / misconduct" },
+      { value: "THREATS", label: "Threats / intimidation" },
+      { value: "RULES_ENFORCEMENT", label: "Rules enforcement issue" },
+      { value: "OTHER_DISCIPLINE", label: "Other discipline issue" },
+    ],
+    SERVICES: [
+      { value: "ID_CARD", label: "Student ID / card issue" },
+      { value: "CLEARANCE", label: "Clearance / letters" },
+      { value: "TIMETABLE", label: "Timetable / schedule issue" },
+      { value: "IT_SUPPORT", label: "IT / system support" },
+      { value: "OTHER_SERVICES", label: "Other service issue" },
+    ],
+    OTHER: [
+      { value: "GENERAL", label: "General issue" },
+      { value: "OTHER", label: "Other" },
+    ]
+  };
+
+  function updateCount(){
+    if (!descEl || !charCount) return;
+    charCount.textContent = (descEl.value || "").length.toString();
+  }
+
+  function resetIssueSelect(){
+    if(!issueEl) return;
+    issueEl.innerHTML = `<option value="" selected disabled>Select issue type</option>`;
+    issueEl.value = "";
+  }
+
+  function populateIssues(category){
+    resetIssueSelect();
+    if(!issueEl) return;
+
+    const list = ISSUE_OPTIONS[category] || [];
+    list.forEach(opt => {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.label;
+      issueEl.appendChild(o);
+    });
+
+    const current = issueEl.dataset.current || "";
+    if (current) issueEl.value = current;
+  }
+
+  function getCaseType(){
+    return typeRecommendation?.checked ? "Recommendation" : "Complaint";
+  }
+
+  function applyMode(){
+    const mode = getCaseType();
+
+    if (mode === "Recommendation") {
+      priorityWrap?.classList.add("d-none");
+      if (priorityEl){ priorityEl.required = false; priorityEl.value = ""; }
+
+      issueWrap?.classList.add("d-none");
+      if (issueEl){ issueEl.required = false; resetIssueSelect(); }
+
+    } else {
+      priorityWrap?.classList.remove("d-none");
+      if (priorityEl) priorityEl.required = true;
+
+      if (categoryEl?.value) {
+        issueWrap?.classList.remove("d-none");
+        if (issueEl) issueEl.required = true;
+        populateIssues(categoryEl.value);
+      } else {
+        issueWrap?.classList.add("d-none");
+        if (issueEl){ issueEl.required = true; resetIssueSelect(); }
+      }
+    }
+
+    if (!categoryEl?.value) detailsWrap?.classList.add("d-none");
+    else detailsWrap?.classList.remove("d-none");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateCount();
+    applyMode();
+  });
+
+  typeComplaint?.addEventListener("change", applyMode);
+  typeRecommendation?.addEventListener("change", applyMode);
+
+  categoryEl?.addEventListener("change", () => {
+    if (categoryEl.value) detailsWrap?.classList.remove("d-none");
+    else detailsWrap?.classList.add("d-none");
+
+    if (getCaseType() === "Complaint") {
+      if (categoryEl.value) {
+        populateIssues(categoryEl.value);
+        issueWrap?.classList.remove("d-none");
+        if (issueEl) issueEl.required = true;
+      } else {
+        issueWrap?.classList.add("d-none");
+        resetIssueSelect();
+      }
+    }
+  });
+
+  descEl?.addEventListener("input", updateCount);
+
+  form?.addEventListener("submit", (e) => {
+    const mode = getCaseType();
+    const okCategory = !!categoryEl?.value;
+    const okDesc = descEl ? descEl.value.trim().length >= 20 : true;
+
+    const okIssue = (mode === "Complaint")
+      ? (issueEl ? !!issueEl.value : true)
+      : true;
+
+    if (descError) descError.style.display = okDesc ? "none" : "block";
+
+    if (!okCategory || !okDesc || !okIssue || !form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+      form.classList.add("was-validated");
+    }
+  });
+</script>
+{% endblock %}

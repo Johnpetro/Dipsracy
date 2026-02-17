@@ -1,0 +1,430 @@
+{% extends "student/layouts/student_base.html" %}
+{% load static %}
+
+{% block title %}Case {{ case.ref_code }} | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  /* Mobile polish */
+  .page-head{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: .75rem;
+  }
+
+  .code-wrap{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;}
+  #refCode{max-width:100%; overflow-wrap:anywhere;}
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .badge-row .badge{white-space:normal; overflow-wrap:anywhere; text-align:left;}
+
+  /* Make action buttons responsive */
+  .action-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  @media (max-width: 767.98px){
+    .action-row > *{flex: 1 1 100%;}
+    #copyBtn{width:100%;}
+  }
+
+  /* Attachment card sticky only on desktop */
+  @media (min-width: 992px){
+    .attach-sticky{position: sticky; top: 90px;}
+  }
+
+  /* Better spacing on small screens */
+  @media (max-width: 576px){
+    .container-fluid{padding-left:12px;padding-right:12px;}
+    h1{font-size:1.45rem;}
+  }
+
+  /* Admin response card */
+  .admin-reply{
+    border: 1px solid rgba(0,0,0,.06);
+    background: linear-gradient(180deg, rgba(13,110,253,.05), rgba(255,255,255,1));
+    border-radius: 1.25rem;
+  }
+  .admin-reply .reply-body{
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  
+</style>
+<style>
+  /* Admin responses mobile polish */
+  .resp-card{
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 1.25rem;
+    padding: 1rem;
+    background: #fff;
+  }
+  @media (min-width: 768px){
+    .resp-card{ padding: 1.25rem; }
+  }
+
+  .resp-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.5rem;
+    flex-wrap:wrap;
+  }
+  @media (max-width: 575.98px){
+    /* stack nicely on very small screens */
+    .resp-head{ flex-direction:column; align-items:flex-start; }
+  }
+
+  .resp-author{
+    font-weight: 600;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+
+  .resp-time{
+    font-size: .875rem;
+    color: #6c757d;
+    white-space: nowrap;
+  }
+  @media (max-width: 575.98px){
+    .resp-time{ white-space: normal; }
+  }
+
+  .resp-body{
+    margin-top: .6rem;
+    color: #6c757d;
+    white-space: pre-wrap;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+
+  .resp-empty{
+    border: 1px dashed rgba(0,0,0,.15);
+    border-radius: 1.25rem;
+    padding: 1rem;
+    background: rgba(0,0,0,.02);
+  }
+</style>
+<div class="container-fluid">
+
+  <!-- Messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} rounded-4 mb-3">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a class="text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a class="text-decoration-none" href="{% url 'my_cases' %}">My Cases</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ case.ref_code }}</li>
+      </ol>
+    </nav>
+
+    <div class="page-head">
+      <div class="min-w-0">
+        <h1 class="fw-bold mb-1">Case Details</h1>
+
+        <!-- Tracking Code block -->
+        <div class="mt-2">
+          <div class="text-muted small mb-1">Tracking Code</div>
+
+          <div class="code-wrap">
+            <span id="refCode"
+                  class="px-3 py-2 rounded-3 border bg-light mono fw-semibold"
+                  style="letter-spacing:.3px;">
+              {{ case.ref_code }}
+            </span>
+
+            <button id="copyBtn"
+                    type="button"
+                    class="btn btn-sm btn-primary rounded-3 d-inline-flex align-items-center gap-2"
+                    onclick="copyRefCode()">
+              <i id="copyIcon" class="bi bi-clipboard"></i>
+              <span id="copyText">Copy</span>
+            </button>
+          </div>
+
+          <div class="text-muted small mt-2">
+            Use this code to track your case status.
+          </div>
+        </div>
+      </div>
+
+      <a href="{% url 'my_cases' %}" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-left"></i> Back
+      </a>
+    </div>
+  </section>
+
+  <div class="row g-4">
+
+    <!-- Main card -->
+    <div class="col-12 col-lg-8">
+
+      <!-- Admin Response (NEW) -->
+      <div class="admin-reply p-3 p-md-4 mb-4">
+        <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+          <div class="fw-semibold">
+            <i class="bi bi-reply-all me-2 text-primary"></i>Admin Response
+          </div>
+
+{% if has_responses and responses %}
+  <div class="d-grid gap-2">
+    {% for r in responses %}
+      <div class="resp-card">
+        <div class="resp-head">
+          <div class="resp-author">
+            <i class="bi bi-person-badge me-1 text-primary"></i>
+            {{ r.author_name|default:r.author.username }}
+          </div>
+          <div class="resp-time">
+            <i class="bi bi-clock me-1"></i>
+            {{ r.created_at|date:"M d, Y H:i" }}
+          </div>
+        </div>
+
+        <div class="resp-body">{{ r.message }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="resp-empty text-muted">
+    <i class="bi bi-info-circle me-1"></i>
+    No admin response yet.
+  </div>
+{% endif %}
+
+        </div>
+
+        {% if case.admin_replied_by %}
+          <div class="small text-muted mt-1">
+            <i class="bi bi-person-badge me-1"></i>
+            Responded by: <span class="fw-semibold">{{ case.admin_replied_by }}</span>
+          </div>
+        {% endif %}
+
+        <hr class="my-3">
+
+        {% if case.admin_reply %}
+          <div class="reply-body text-dark">
+            {{ case.admin_reply }}
+          </div>
+        {% else %}
+          <div class="text-muted small">
+            <i class="bi bi-info-circle me-1"></i>
+            No admin response yet. Please check again later.
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Case Details -->
+      <div class="bg-white rounded-4 p-3 p-md-5 card-soft">
+
+        <div class="badge-row mb-3">
+          <span class="badge rounded-pill text-bg-light border">
+            <i class="bi bi-tag me-1"></i> {{ case.case_type }}
+          </span>
+
+          <span class="badge rounded-pill text-bg-light border">
+            <i class="bi bi-collection me-1"></i> {{ case.category }}
+          </span>
+
+          {% if case.priority %}
+            <span class="badge rounded-pill text-bg-light border">
+              <i class="bi bi-exclamation-diamond me-1"></i> {{ case.priority }}
+            </span>
+          {% endif %}
+
+          <span class="badge rounded-pill
+            {% if case.status == 'DRAFT' %}text-bg-secondary
+            {% elif case.status == 'SUBMITTED' %}text-bg-primary
+            {% elif case.status == 'IN_REVIEW' %}text-bg-warning
+            {% elif case.status == 'RESOLVED' %}text-bg-success
+            {% elif case.status == 'REJECTED' %}text-bg-danger
+            {% else %}text-bg-secondary{% endif %}">
+            <i class="bi bi-activity me-1"></i>
+            {% if case.status == "DRAFT" %}Draft
+            {% elif case.status == "SUBMITTED" %}Submitted
+            {% elif case.status == "IN_REVIEW" %}In Review
+            {% elif case.status == "RESOLVED" %}Resolved
+            {% elif case.status == "REJECTED" %}Rejected
+            {% else %}{{ case.status }}{% endif %}
+          </span>
+        </div>
+
+        <h2 class="fw-bold h4 mb-2">{{ case.title }}</h2>
+
+        <div class="text-muted small mb-3">
+          Created: {{ case.created_at|date:"M d, Y H:i" }}
+        </div>
+
+        {% if case.status == "DRAFT" %}
+          <div class="alert alert-warning rounded-4 mb-3">
+            <div class="d-flex gap-2 align-items-start">
+              <i class="bi bi-exclamation-triangle mt-1"></i>
+              <div>
+                <div class="fw-semibold">This case is still a draft.</div>
+                <div class="small text-muted">
+                  You can edit it, then confirm submission to send it to the admin.
+                  After submission, you won’t be able to edit or delete it.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row mb-4">
+            <a href="{% url 'case_edit' case.ref_code %}" class="btn btn-outline-primary rounded-3">
+              <i class="bi bi-pencil-square me-1"></i> Edit Draft
+            </a>
+
+            <form method="post" action="{% url 'case_confirm' case.ref_code %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success rounded-3 w-100">
+                <i class="bi bi-check2-circle me-1"></i> Confirm Submission
+              </button>
+            </form>
+
+            <button type="button" class="btn btn-outline-danger rounded-3"
+                    data-bs-toggle="modal" data-bs-target="#deleteCaseModal">
+              <i class="bi bi-trash me-1"></i> Delete Draft
+            </button>
+          </div>
+        {% else %}
+          <div class="alert alert-light border rounded-4 mb-4">
+            <div class="d-flex gap-2 align-items-start">
+              <i class="bi bi-info-circle mt-1"></i>
+              <div class="small text-muted">
+                This case has been submitted. You can track status updates here.
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="mb-4">
+          <div class="fw-semibold mb-2">Issue Type</div>
+          <div class="text-muted">{% if case.issue_type %}{{ case.issue_type }}{% else %}-{% endif %}</div>
+        </div>
+
+        <div class="mb-0">
+          <div class="fw-semibold mb-2">Description</div>
+          <div class="text-muted" style="white-space:pre-wrap;">{{ case.description }}</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Attachment card -->
+    <div class="col-12 col-lg-4">
+      <div class="bg-white rounded-4 p-4 card-soft attach-sticky">
+        <h5 class="fw-semibold mb-3"><i class="bi bi-paperclip me-2"></i>Attachment</h5>
+
+        {% if case.attachment %}
+          {% with file_url=case.attachment.url file_name=case.attachment.name|lower %}
+            {% if ".jpg" in file_name or ".jpeg" in file_name or ".png" in file_name or ".webp" in file_name %}
+              <img src="{{ file_url }}" alt="Attachment" class="img-fluid rounded-4 border mb-3">
+              <a class="btn btn-outline-primary w-100 rounded-3" href="{{ file_url }}" target="_blank">
+                Open Image <i class="bi bi-box-arrow-up-right ms-1"></i>
+              </a>
+              <a class="btn btn-outline-secondary w-100 mt-2 rounded-3" href="{{ file_url }}" download>
+                Download <i class="bi bi-download ms-1"></i>
+              </a>
+            {% elif ".pdf" in file_name %}
+              <div class="border rounded-4 p-3 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+                  <div class="small min-w-0">
+                    <div class="fw-semibold">PDF Attached</div>
+                    <div class="text-muted text-truncate">{{ case.attachment.name }}</div>
+                  </div>
+                </div>
+              </div>
+              <a class="btn btn-outline-primary w-100 rounded-3" href="{{ file_url }}" target="_blank">
+                Open PDF <i class="bi bi-box-arrow-up-right ms-1"></i>
+              </a>
+              <a class="btn btn-outline-secondary w-100 mt-2 rounded-3" href="{{ file_url }}" download>
+                Download <i class="bi bi-download ms-1"></i>
+              </a>
+            {% else %}
+              <div class="text-muted small mb-3">File attached: {{ case.attachment.name }}</div>
+              <a class="btn btn-outline-primary w-100 rounded-3" href="{{ file_url }}" target="_blank">
+                Open File <i class="bi bi-box-arrow-up-right ms-1"></i>
+              </a>
+              <a class="btn btn-outline-secondary w-100 mt-2 rounded-3" href="{{ file_url }}" download>
+                Download <i class="bi bi-download ms-1"></i>
+              </a>
+            {% endif %}
+          {% endwith %}
+        {% else %}
+          <div class="text-muted">No attachment uploaded.</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteCaseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header">
+        <h5 class="modal-title fw-semibold">Delete Draft</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted">
+          Are you sure you want to delete draft case
+          <span class="mono fw-semibold">{{ case.ref_code }}</span>?
+          <br>
+          <span class="text-danger fw-semibold">This action cannot be undone.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
+
+        <form method="post" action="{% url 'case_delete' case.ref_code %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger rounded-3">
+            <i class="bi bi-trash me-1"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyRefCode() {
+  const codeEl = document.getElementById("refCode");
+  const btn = document.getElementById("copyBtn");
+  const icon = document.getElementById("copyIcon");
+  const text = document.getElementById("copyText");
+
+  const code = (codeEl?.innerText || "").trim();
+
+  if (!navigator.clipboard) {
+    alert("Copy not supported on this browser. Please select the code and copy manually.");
+    return;
+  }
+
+  navigator.clipboard.writeText(code).then(() => {
+    btn.classList.remove("btn-primary");
+    btn.classList.add("btn-success");
+    icon.className = "bi bi-check2-circle";
+    text.innerText = "Copied";
+
+    setTimeout(() => {
+      btn.classList.remove("btn-success");
+      btn.classList.add("btn-primary");
+      icon.className = "bi bi-clipboard";
+      text.innerText = "Copy";
+    }, 2000);
+  }).catch(() => {
+    alert("Copy failed. Please select the code and copy manually.");
+  });
+}
+</script>
+
+{% endblock %}

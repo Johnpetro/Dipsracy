@@ -1,0 +1,243 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Dashboard | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Top -->
+  <div class="row g-3 g-lg-4 align-items-stretch mb-3">
+
+    <!-- Welcome -->
+    <div class="col-12 col-lg-8">
+      <div class="bg-white p-3 p-md-4 p-lg-5 rounded-4 card-soft border-0 position-relative overflow-hidden h-100">
+        <!-- subtle background -->
+        <div class="position-absolute top-0 end-0 translate-middle-y opacity-25"
+             style="width:260px;height:260px;background:radial-gradient(circle, rgba(13,110,253,.25) 0%, rgba(13,110,253,0) 60%);">
+        </div>
+
+        <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-3 position-relative">
+          <div class="min-w-0">
+            <div class="d-inline-flex flex-wrap align-items-center gap-2 text-muted small mb-2">
+              <span class="badge rounded-pill text-bg-light border">
+                <i class="bi bi-speedometer2 me-1"></i> Admin Dashboard
+              </span>
+              <span class="small">Overview & quick actions</span>
+            </div>
+
+            <h3 class="fw-bold mb-1 text-truncate">
+              Welcome, {{ request.user.first_name|default:request.user.username }}
+            </h3>
+            <p class="text-muted mb-0">
+              Manage complaints and recommendations, update status, and communicate with students.
+            </p>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="d-grid d-sm-flex flex-wrap gap-2 w-100 w-md-auto">
+            <a href="{% url 'admin_cases' %}" class="btn btn-primary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-inboxes me-1"></i> View Cases
+            </a>
+            <a href="{% url 'admin_inbox' %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-chat-left-text me-1"></i> Inbox
+            </a>
+            <a href="{% url 'admin_reports' %}" class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-bar-chart-line me-1"></i> Reports
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Admin card -->
+    <div class="col-12 col-lg-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div class="min-w-0">
+            <div class="text-muted small">Signed in as</div>
+            <div class="fw-bold mono text-truncate">{{ request.user.username }}</div>
+
+            <div class="text-muted small mt-2">Email</div>
+            <div class="fw-semibold text-truncate">{{ request.user.email|default:"admin@dit.ac.tz" }}</div>
+
+            <div class="text-muted small mt-2">Role</div>
+            <span class="badge rounded-pill text-bg-dark">
+              <i class="bi bi-shield-lock me-1"></i> Administrator
+            </span>
+          </div>
+
+          <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:48px;height:48px;background:rgba(13,110,253,.08);">
+            <i class="bi bi-person-gear fs-4 text-primary"></i>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-grid d-sm-flex flex-wrap gap-2">
+          <a href="{% url 'admin_audit' %}" class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto">
+            <i class="bi bi-clipboard-check me-1"></i> Audit
+          </a>
+          <a href="{% url 'admin_settings' %}" class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto">
+            <i class="bi bi-gear me-1"></i> Settings
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 g-md-4 mb-3">
+
+    <div class="col-12 col-md-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div class="min-w-0">
+            <div class="text-muted small">Total Cases</div>
+            <div class="fw-bold display-6 mb-0">{{ stat_total }}</div>
+            <div class="text-muted small">All submissions</div>
+          </div>
+          <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:52px;height:52px;background:rgba(13,110,253,.08);">
+            <i class="bi bi-folder2-open fs-3 text-primary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div class="min-w-0">
+            <div class="text-muted small">In Review</div>
+            <div class="fw-bold display-6 mb-0">{{ stat_review }}</div>
+            <div class="text-muted small">Needs attention</div>
+          </div>
+          <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:52px;height:52px;background:rgba(255,193,7,.14);">
+            <i class="bi bi-hourglass-split fs-3 text-warning"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+          <div class="min-w-0">
+            <div class="text-muted small">Resolved</div>
+            <div class="fw-bold display-6 mb-0">{{ stat_resolved }}</div>
+            <div class="text-muted small">Closed successfully</div>
+          </div>
+          <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:52px;height:52px;background:rgba(25,135,84,.14);">
+            <i class="bi bi-check-circle fs-3 text-success"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent -->
+  <div class="row g-3 g-md-4">
+    <div class="col-12">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h5 class="fw-semibold mb-0 text-truncate">
+              <i class="bi bi-clock-history me-2"></i>Recent Submissions
+            </h5>
+            <div class="text-muted small">Latest cases submitted (including anonymous)</div>
+          </div>
+
+          <a href="{% url 'admin_cases' %}" class="btn btn-sm btn-outline-primary rounded-3 w-100 w-sm-auto">
+            See all <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="min-width:170px;">Ref</th>
+                <th style="min-width:260px;">Title</th>
+                <th style="min-width:160px;">Identity</th>
+                <th style="min-width:160px;">Status</th>
+                <th class="text-end" style="min-width:140px;">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% if recent_cases %}
+                {% for c in recent_cases %}
+                  <tr>
+                    <td class="mono fw-semibold">{{ c.ref_code }}</td>
+
+                    <td class="fw-medium">
+                      <div class="text-truncate" style="max-width:520px;">
+                        {{ c.title|default:"(No title)" }}
+                      </div>
+                      <div class="text-muted small">
+                        {{ c.created_at|date:"M d, Y H:i" }}
+                      </div>
+                    </td>
+
+                    <!-- Identity -->
+                    <td>
+                      {% if c.is_anonymous %}
+                        <span class="badge rounded-pill text-bg-dark">
+                          <i class="bi bi-incognito me-1"></i> Anonymous
+                        </span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-light border text-dark">
+                          <i class="bi bi-person-check me-1"></i> Identified
+                        </span>
+                      {% endif %}
+                    </td>
+
+                    <!-- Status -->
+                    <td>
+                      {% if c.status == "DRAFT" %}
+                        <span class="badge rounded-pill text-bg-secondary">Draft</span>
+                      {% elif c.status == "SUBMITTED" %}
+                        <span class="badge rounded-pill text-bg-primary">Submitted</span>
+                      {% elif c.status == "IN_REVIEW" %}
+                        <span class="badge rounded-pill text-bg-warning">In Review</span>
+                      {% elif c.status == "RESOLVED" %}
+                        <span class="badge rounded-pill text-bg-success">Resolved</span>
+                      {% elif c.status == "REJECTED" %}
+                        <span class="badge rounded-pill text-bg-danger">Rejected</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-light border text-dark">Unknown</span>
+                      {% endif %}
+                    </td>
+
+                    <!-- Action -->
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-primary rounded-3"
+                         href="{% url 'admin_case_detail' c.ref_code %}">
+                        Open <i class="bi bi-arrow-right ms-1"></i>
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-muted text-center py-4">
+                    No cases yet.
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

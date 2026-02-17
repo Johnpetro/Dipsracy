@@ -1,0 +1,72 @@
+{% load static %}
+
+<aside class="sidebar d-flex flex-column h-100">
+
+  <!-- Brand (ONLY logo) -->
+  <a class="brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'dashboard' %}">
+    <img src="{% static 'img/logo.png' %}" alt="DISCRETE" style="height:32px;">
+    <div class="min-w-0">
+      <div class="fw-bold text-truncate">DISCRETE</div>
+      <div class="text-muted small text-truncate">Student Panel</div>
+    </div>
+  </a>
+
+  <!-- Nav (scrolls when long) -->
+  <div class="mt-3 flex-grow-1 overflow-auto pe-1">
+
+    <div class="nav-section">
+      <div class="nav-title">Menu</div>
+
+      <a class="side-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+         href="{% url 'dashboard' %}">
+        <i class="bi bi-grid-1x2"></i>
+        <span class="flex-grow-1">Dashboard</span>
+      </a>
+
+      <a class="side-link {% if request.resolver_match.url_name == 'new_case' %}active{% endif %}"
+         href="{% url 'new_case' %}">
+        <i class="bi bi-plus-circle"></i>
+        <span class="flex-grow-1">New Case</span>
+      </a>
+
+      <a class="side-link {% if request.resolver_match.url_name == 'my_cases' %}active{% endif %}"
+         href="{% url 'my_cases' %}">
+        <i class="bi bi-list-check"></i>
+        <span class="flex-grow-1">My Cases</span>
+      </a>
+
+      <a class="side-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}"
+         href="{% url 'notifications' %}">
+        <i class="bi bi-bell"></i>
+        <span class="flex-grow-1">Notifications</span>
+      </a>
+
+      <a class="side-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+         href="{% url 'profile' %}">
+        <i class="bi bi-person"></i>
+        <span class="flex-grow-1">Profile</span>
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- Footer / Logout -->
+  <div class="pt-3 border-top mt-3">
+    <div class="small text-muted mb-2">
+      Logged in as
+      <b class="text-truncate d-inline-block" style="max-width: 180px; vertical-align: bottom;">
+        {{ request.user.username }}
+      </b>
+    </div>
+
+    <!-- Django Logout (POST) -->
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger w-100 rounded-3">
+        Logout <i class="bi bi-box-arrow-right ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+</aside>

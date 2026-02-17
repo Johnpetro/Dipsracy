@@ -1,0 +1,285 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% load static %}
+{% block title %}Cases | DISCRETE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .table thead th{white-space:nowrap;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Top -->
+  <div class="row g-3 g-lg-4 align-items-stretch mb-3">
+
+    <!-- Hero -->
+    <div class="col-12 col-lg-8">
+      <div class="bg-white p-3 p-md-4 p-lg-5 rounded-4 card-soft border-0 position-relative overflow-hidden h-100">
+        <div class="position-absolute top-0 end-0 translate-middle-y opacity-25"
+             style="width:260px;height:260px;background:radial-gradient(circle, rgba(13,110,253,.25) 0%, rgba(13,110,253,0) 60%);">
+        </div>
+
+        <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-3 position-relative">
+          <div class="min-w-0">
+            <div class="d-inline-flex flex-wrap align-items-center gap-2 text-muted small mb-2">
+              <span class="badge rounded-pill text-bg-light border">
+                <i class="bi bi-inboxes me-1"></i> Case Management
+              </span>
+              <span class="small">Search, filter & update</span>
+            </div>
+
+            <h3 class="fw-bold mb-1">Cases</h3>
+            <p class="text-muted mb-0">
+              Review complaints and recommendations. Update status and respond to students.
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-grid d-sm-flex flex-wrap gap-2 w-100 w-md-auto">
+            <a href="{% url 'admin_inbox' %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-chat-left-text me-1"></i> Inbox
+            </a>
+            <a href="{% url 'admin_reports' %}" class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-bar-chart-line me-1"></i> Reports
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Admin card -->
+    <div class="col-12 col-lg-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+          <div class="min-w-0">
+            <div class="text-muted small">Signed in as</div>
+            <div class="fw-bold mono text-truncate">{{ request.user.username }}</div>
+
+            <div class="text-muted small mt-2">Email</div>
+            <div class="fw-semibold text-truncate">{{ request.user.email|default:"admin@dit.ac.tz" }}</div>
+
+            <div class="text-muted small mt-2">Role</div>
+            <span class="badge rounded-pill text-bg-dark">
+              <i class="bi bi-shield-lock me-1"></i> Administrator
+            </span>
+          </div>
+
+          <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+               style="width:48px;height:48px;background:rgba(13,110,253,.08);">
+            <i class="bi bi-person-gear fs-4 text-primary"></i>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <div class="d-grid d-sm-flex gap-2">
+          <a href="{% url 'admin_audit' %}" class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto">
+            <i class="bi bi-clipboard-check me-1"></i> Audit
+          </a>
+          <a href="{% url 'admin_settings' %}" class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto">
+            <i class="bi bi-gear me-1"></i> Settings
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="row g-3 g-md-4 mb-3">
+    <div class="col-12">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h5 class="fw-semibold mb-0 text-truncate">
+              <i class="bi bi-search me-2"></i>Search & Filters
+            </h5>
+            <div class="text-muted small">Real data from database</div>
+          </div>
+          <span class="badge rounded-pill text-bg-light border text-dark">
+            Total: {{ total_cases }}
+          </span>
+        </div>
+
+        <form method="get" class="row g-2 g-md-3 align-items-center">
+          <!-- Search -->
+          <div class="col-12 col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+              <input name="q" value="{{ q|default:'' }}" class="form-control"
+                     placeholder="Search by Ref, title, category, department...">
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="col-12 col-md-3">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+              <option value="all" {% if status == "all" or not status %}selected{% endif %}>Status: All</option>
+              <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>Received</option>
+              <option value="IN_REVIEW" {% if status == "IN_REVIEW" %}selected{% endif %}>In Review</option>
+              <option value="RESOLVED" {% if status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+              <option value="REJECTED" {% if status == "REJECTED" %}selected{% endif %}>Rejected</option>
+            </select>
+          </div>
+
+          <!-- Type -->
+          <div class="col-12 col-md-3">
+            <select name="type" class="form-select" onchange="this.form.submit()">
+              <option value="all" {% if type == "all" or not type %}selected{% endif %}>Type: All</option>
+              <option value="Complaint" {% if type == "Complaint" %}selected{% endif %}>Complaint</option>
+              <option value="Recommendation" {% if type == "Recommendation" %}selected{% endif %}>Recommendation</option>
+            </select>
+          </div>
+
+          <!-- Buttons -->
+          <div class="col-12">
+            <div class="d-grid d-sm-flex gap-2">
+              <button class="btn btn-primary btn-sm rounded-3 w-100 w-sm-auto" type="submit">
+                Apply <i class="bi bi-funnel ms-1"></i>
+              </button>
+              <a class="btn btn-outline-secondary btn-sm rounded-3 w-100 w-sm-auto"
+                 href="{% url 'admin_cases' %}">
+                Reset
+              </a>
+            </div>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="row g-3 g-md-4">
+    <div class="col-12">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h5 class="fw-semibold mb-0 text-truncate">
+              <i class="bi bi-clock-history me-2"></i>All Cases
+            </h5>
+            <div class="text-muted small">Filtered list (open to view details & update)</div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="min-width:170px;">Ref</th>
+                <th style="min-width:280px;">Title</th>
+                <th style="min-width:160px;">Type</th>
+                <th style="min-width:160px;">Identity</th>
+                <th style="min-width:160px;">Status</th>
+                <th class="text-end" style="min-width:140px;">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% if page_obj and page_obj.object_list %}
+                {% for c in page_obj.object_list %}
+                  <tr>
+                    <td class="mono fw-semibold">{{ c.ref_code }}</td>
+
+                    <td class="fw-medium">
+                      <div class="text-truncate" style="max-width:520px;">
+                        {{ c.title|default:"(No title)" }}
+                      </div>
+                      <div class="text-muted small">
+                        {{ c.created_at|date:"M d, Y H:i" }}
+                        {% if c.department %} • {{ c.department }}{% endif %}
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="badge rounded-pill text-bg-light border text-dark">
+                        <i class="bi bi-tag me-1"></i> {{ c.case_type|default:"—" }}
+                      </span>
+                    </td>
+
+                    <td>
+                      {% if c.is_anonymous %}
+                        <span class="badge rounded-pill text-bg-dark">
+                          <i class="bi bi-incognito me-1"></i> Anonymous
+                        </span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-light border text-dark">
+                          <i class="bi bi-person-check me-1"></i> Identified
+                        </span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      {% if c.status == "DRAFT" %}
+                        <span class="badge rounded-pill text-bg-secondary">Draft</span>
+                      {% elif c.status == "SUBMITTED" %}
+                        <span class="badge rounded-pill text-bg-primary">Submitted</span>
+                      {% elif c.status == "RECEIVED" %}
+                        <span class="badge rounded-pill text-bg-primary">Received</span>
+                      {% elif c.status == "IN_REVIEW" %}
+                        <span class="badge rounded-pill text-bg-warning">In Review</span>
+                      {% elif c.status == "RESOLVED" %}
+                        <span class="badge rounded-pill text-bg-success">Resolved</span>
+                      {% elif c.status == "REJECTED" %}
+                        <span class="badge rounded-pill text-bg-danger">Rejected</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-light border text-dark">Unknown</span>
+                      {% endif %}
+                    </td>
+
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-primary rounded-3"
+                         href="{% url 'admin_case_detail' c.ref_code %}">
+                        Open <i class="bi bi-arrow-right ms-1"></i>
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="6" class="text-muted text-center py-4">
+                    <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                    No matching cases.
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <div class="text-muted small">
+              Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+
+            <div class="d-flex gap-2 ms-auto">
+              {% if page_obj.has_previous %}
+                <a class="btn btn-outline-secondary btn-sm rounded-3"
+                   href="?q={{ q|urlencode }}&status={{ status|default:'all' }}&type={{ type|default:'all' }}&page={{ page_obj.previous_page_number }}">
+                  <i class="bi bi-arrow-left"></i>
+                  <span class="d-none d-sm-inline ms-1">Prev</span>
+                </a>
+              {% endif %}
+              {% if page_obj.has_next %}
+                <a class="btn btn-outline-secondary btn-sm rounded-3"
+                   href="?q={{ q|urlencode }}&status={{ status|default:'all' }}&type={{ type|default:'all' }}&page={{ page_obj.next_page_number }}">
+                  <span class="d-none d-sm-inline me-1">Next</span>
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

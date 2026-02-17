@@ -1,0 +1,325 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Track a Case | DISCRETE{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ===== Mobile-first + consistent (matches Report a Case) ===== */
+
+  .page-hero{
+    background: radial-gradient(circle at top left, #eef2ff 0%, #ffffff 65%);
+    border-bottom: 1px solid rgba(0,0,0,.06);
+    padding-top: clamp(4.5rem, 8vw, 6.25rem);
+  }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color: #0d6efd;
+    border: 1px solid rgba(13,110,253,.15);
+  }
+
+  .badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+  }
+  .badge-row .badge{
+    white-space:normal;
+    text-align:left;
+    line-height: 1.2;
+  }
+
+  .how-card,
+  .track-card,
+  .result-card{
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius:1.25rem;
+    background:#fff;
+  }
+
+  .icon-tile{
+    border-radius:1rem;
+    padding: .9rem;
+    background: rgba(13,110,253,.10);
+    color:#0d6efd;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex: 0 0 auto;
+  }
+
+  .min-w-0{min-width:0;}
+  .mono{overflow-wrap:anywhere; word-break:break-word;}
+
+  .hero-title{ font-size: clamp(1.5rem, 5vw, 2rem); }
+  .hero-sub{ font-size: clamp(1rem, 2.8vw, 1.1rem); }
+
+  .section-y{ padding: 1.75rem 0; }
+  @media (min-width: 992px){
+    .section-y{ padding: 3rem 0; }
+  }
+
+  /* Form */
+  .track-input{ letter-spacing: .03em; }
+  .help-note{
+    background: rgba(13,110,253,.06);
+    border: 1px dashed rgba(13,110,253,.25);
+    border-radius: 1rem;
+  }
+
+  /* Mobile: stack input + button */
+  @media (max-width: 767.98px){
+    .btn-lg{ padding: .95rem 1rem; width:100%; }
+    .track-actions{ display:flex; flex-direction:column; gap:.75rem; }
+  }
+
+  /* CTA block */
+  .cta-block{
+    background: linear-gradient(135deg, rgba(13,110,253,.10), rgba(99,102,241,.10));
+    border:1px solid rgba(0,0,0,.06);
+    border-radius:1.25rem;
+  }
+</style>
+
+<!-- ===================== -->
+<!-- PAGE HERO -->
+<!-- ===================== -->
+<section class="page-hero">
+  <div class="container py-3 py-lg-5">
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4 mb-3">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+          Track a Case
+        </li>
+      </ol>
+    </nav>
+
+    <div class="row align-items-start align-items-lg-center g-3 g-lg-4">
+
+      <div class="col-12 col-lg-8">
+        <!-- Trust badges -->
+        <div class="badge-row mb-3 justify-content-center justify-content-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-search me-1"></i> Track any case
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-key me-1"></i> Use your code
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i> Secure access
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2 hero-title text-center text-lg-start">Track a Case</h1>
+
+        <p class="text-muted mb-0 hero-sub text-center text-lg-start">
+          Enter your tracking code (example:
+          <span class="mono">DIS-2026-F40CA1</span> or <span class="mono">ANON-7F3K9Q</span>).
+        </p>
+      </div>
+
+      <!-- How it works box -->
+      <div class="col-12 col-lg-4">
+        <div class="how-card p-3 p-md-4">
+          <div class="fw-semibold mb-3">
+            <i class="bi bi-info-circle me-2"></i>Quick Guide
+          </div>
+
+          <div class="small text-muted">
+            <div class="d-flex gap-2 mb-2">
+              <span class="text-primary fw-bold">1.</span>
+              <span>Copy your reference code from confirmation.</span>
+            </div>
+
+            <div class="d-flex gap-2 mb-2">
+              <span class="text-primary fw-bold">2.</span>
+              <span>Paste it below and click Track.</span>
+            </div>
+
+            <div class="d-flex gap-2">
+              <span class="text-primary fw-bold">3.</span>
+              <span>View status and key details instantly.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== -->
+<!-- TRACK FORM -->
+<!-- ===================== -->
+<section class="section-y">
+  <div class="container">
+
+    <div class="row g-3 g-lg-4 justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+
+        <div class="track-card p-3 p-md-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="icon-tile">
+              <i class="bi bi-key fs-3"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="fw-semibold mb-0 h5">Enter Tracking Code</div>
+              <div class="text-muted small">Works for DIS and ANON codes</div>
+            </div>
+          </div>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <label class="form-label fw-semibold">Tracking Code</label>
+
+            <div class="input-group input-group-lg">
+              <span class="input-group-text"><i class="bi bi-key"></i></span>
+              <input
+                type="text"
+                class="form-control mono track-input"
+                name="ref_code"
+                placeholder="DIS-2026-F40CA1"
+                value="{{ code|default:'' }}"
+                required
+              >
+              <button class="btn btn-primary" type="submit">
+                Track <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </div>
+
+            <div class="help-note p-3 mt-3">
+              <div class="small text-muted">
+                <i class="bi bi-shield-lock me-1"></i>
+                DIS codes may require login for privacy. Anonymous codes can be tracked without login.
+              </div>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== -->
+<!-- RESULT -->
+<!-- ===================== -->
+{% if result %}
+<section class="section-y bg-white">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10 col-xl-9">
+
+        <div class="result-card p-3 p-md-5">
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="min-w-0">
+              <div class="text-muted small">Tracking Code</div>
+              <div class="fw-bold fs-4 mono">{{ result.ref_code }}</div>
+            </div>
+
+            <span class="badge rounded-pill px-3 py-2
+              {% if result.status == 'RESOLVED' %} text-bg-success
+              {% elif result.status == 'IN_REVIEW' %} text-bg-warning text-dark
+              {% elif result.status == 'REJECTED' %} text-bg-danger
+              {% elif result.status == 'SUBMITTED' %} text-bg-primary
+              {% else %} text-bg-secondary
+              {% endif %}">
+              <i class="bi bi-activity me-1"></i> {{ result.status }}
+            </span>
+          </div>
+
+          <hr>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="text-muted small">Case Type</div>
+              <div class="fw-semibold">{{ result.case_type }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="text-muted small">Category</div>
+              <div class="fw-semibold">{{ result.category }}</div>
+            </div>
+
+            {% if result.type == "student" %}
+              <div class="col-md-6">
+                <div class="text-muted small">Issue Type</div>
+                <div class="fw-semibold">{{ result.issue_type|default:"—" }}</div>
+              </div>
+            {% endif %}
+
+            <div class="col-md-6">
+              <div class="text-muted small">Priority</div>
+              <div class="fw-semibold">{{ result.priority|default:"—" }}</div>
+            </div>
+
+            <div class="col-12">
+              <div class="text-muted small">Title</div>
+              <div class="fw-semibold">{{ result.title }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="text-muted small">Created</div>
+              <div class="fw-semibold">{{ result.created_at }}</div>
+            </div>
+
+            {% if result.type == "student" %}
+            <div class="col-md-6">
+              <div class="text-muted small">Last Updated</div>
+              <div class="fw-semibold">{{ result.updated_at }}</div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="mt-4 track-actions">
+            <a href="{% url 'get_started' %}" class="btn btn-outline-secondary btn-lg">
+              Back <i class="bi bi-arrow-left-circle ms-1"></i>
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-outline-primary btn-lg">
+              Home <i class="bi bi-house ms-1"></i>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===================== -->
+<!-- EXTRA CTA -->
+<!-- ===================== -->
+<section class="section-y">
+  <div class="container">
+    <div class="cta-block p-3 p-md-5 text-center">
+      <h3 class="fw-bold mb-2 h4">Need to submit a new case?</h3>
+      <p class="text-muted mb-4">Choose anonymous or identified reporting in seconds.</p>
+      <a href="{% url 'get_started' %}" class="btn btn-primary btn-lg">
+        Report a Case <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

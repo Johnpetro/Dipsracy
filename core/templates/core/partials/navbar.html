@@ -1,0 +1,155 @@
+{% load static %}
+
+<style>
+/* ===== Modern Navbar Styling ===== */
+
+.navbar-modern {
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.navbar-modern .navbar-brand strong {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.navbar-modern .nav-link {
+  font-weight: 500;
+  color: #555 !important;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.navbar-modern .nav-link:hover {
+  color: #0d6efd !important;
+}
+
+.navbar-modern .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 2px;
+  background: #0d6efd;
+  transition: width 0.25s ease;
+}
+
+.navbar-modern .nav-link:hover::after {
+  width: 100%;
+}
+
+/* Modern buttons */
+.btn-modern-primary {
+  background: #0d6efd;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.btn-modern-primary:hover {
+  background: #0b5ed7;
+  transform: translateY(-1px);
+}
+
+.btn-modern-outline {
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.btn-modern-outline:hover {
+  transform: translateY(-1px);
+}
+
+/* Navbar shadow on scroll */
+.navbar-scrolled {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-modern fixed-top">
+  <div class="container">
+
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+      <img src="{% static 'img/logo.png' %}" alt="DISCRETE Logo" height="32">
+      <strong>DISCRETE</strong>
+    </a>
+
+    <!-- Mobile Toggle -->
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+
+        <li class="nav-item">
+          <a class="nav-link" href="#features">Features</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#how">How it Works</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#about">About</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#contact">Contact</a>
+        </li>
+
+        {% if user.is_authenticated %}
+
+          <li class="nav-item ms-lg-3">
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-modern-primary">
+              Dashboard
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn-outline-danger btn-modern-outline">
+                Logout
+              </button>
+            </form>
+          </li>
+
+        {% else %}
+
+          <li class="nav-item ms-lg-3">
+            <a href="{% url 'login' %}"
+               class="btn btn-modern-primary">
+              Login
+            </a>
+          </li>
+
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Shadow on scroll -->
+<script>
+window.addEventListener("scroll", function() {
+  const nav = document.querySelector(".navbar-modern");
+  if (window.scrollY > 10) {
+    nav.classList.add("navbar-scrolled");
+  } else {
+    nav.classList.remove("navbar-scrolled");
+  }
+});
+</script>

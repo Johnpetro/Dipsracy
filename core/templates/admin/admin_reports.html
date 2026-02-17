@@ -1,0 +1,243 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Reports | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+    <div class="min-w-0">
+      <h4 class="fw-bold mb-1 text-truncate">
+        <i class="bi bi-bar-chart-line me-2"></i>System Reports
+      </h4>
+      <div class="text-muted small">
+        Overview of case volume, status, category, priority, and monthly trends.
+      </div>
+    </div>
+
+    {# Optional actions #}
+     <div class="d-grid d-sm-flex gap-2 w-100 w-md-auto">
+      <a href="#" class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto">
+        <i class="bi bi-download me-1"></i> Export
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 mb-3">
+    <div class="row g-2 g-md-3">
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Total Cases</div>
+          <div class="h2 fw-bold mb-0">{{ report_total|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Submitted</div>
+          <div class="h2 fw-bold mb-0 text-primary">{{ report_submitted|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">In Review</div>
+          <div class="h2 fw-bold mb-0" style="color:#6f42c1;">{{ report_in_review|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Resolved</div>
+          <div class="h2 fw-bold mb-0 text-success">{{ report_resolved|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Rejected</div>
+          <div class="h2 fw-bold mb-0 text-danger">{{ report_rejected|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Draft</div>
+          <div class="h2 fw-bold mb-0 text-muted">{{ report_draft|default:"0" }}</div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <div class="p-3 border rounded-4 h-100">
+          <div class="fw-semibold text-muted small">Escalated (High/Urgent & Not Resolved)</div>
+          <div class="h2 fw-bold mb-0 text-danger">{{ report_escalated|default:"0" }}</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="row g-3 g-md-4">
+
+    <!-- STATUS BAR -->
+    <div class="col-12 col-lg-6">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-semibold mb-0">Cases by Status</h6>
+          <span class="text-muted small">Bar</span>
+        </div>
+        <div style="height:260px;" class="d-md-none"></div>
+        <div style="height:320px;" class="d-none d-md-block">
+          <canvas id="statusChart"></canvas>
+        </div>
+        <div class="d-md-none" style="height:260px;">
+          <canvas id="statusChartMobile"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY PIE -->
+    <div class="col-12 col-lg-6">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-semibold mb-0">Cases by Category</h6>
+          <span class="text-muted small">Pie</span>
+        </div>
+        <div class="d-md-none" style="height:260px;">
+          <canvas id="categoryChartMobile"></canvas>
+        </div>
+        <div class="d-none d-md-block" style="height:320px;">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIORITY DOUGHNUT -->
+    <div class="col-12 col-lg-6">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-semibold mb-0">Cases by Priority</h6>
+          <span class="text-muted small">Doughnut</span>
+        </div>
+        <div class="d-md-none" style="height:260px;">
+          <canvas id="priorityChartMobile"></canvas>
+        </div>
+        <div class="d-none d-md-block" style="height:320px;">
+          <canvas id="priorityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTHLY LINE -->
+    <div class="col-12 col-lg-6">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="fw-semibold mb-0">Monthly Case Trend</h6>
+          <span class="text-muted small">Line</span>
+        </div>
+        <div class="d-md-none" style="height:260px;">
+          <canvas id="monthlyChartMobile"></canvas>
+        </div>
+        <div class="d-none d-md-block" style="height:320px;">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Data from Django context
+  const statusLabels   = {{ status_labels|safe }};
+  const statusCounts   = {{ status_counts|safe }};
+
+  const categoryLabels = {{ category_labels|safe }};
+  const categoryCounts = {{ category_counts|safe }};
+
+  const priorityLabels = {{ priority_labels|safe }};
+  const priorityCounts = {{ priority_counts|safe }};
+
+  const monthLabels    = {{ month_labels|safe }};
+  const monthCounts    = {{ month_counts|safe }};
+
+  // Helper to create a chart safely
+  function makeChart(canvasId, config){
+    const el = document.getElementById(canvasId);
+    if (!el) return;
+    new Chart(el, config);
+  }
+
+  const statusConfig = {
+    type: 'bar',
+    data: {
+      labels: statusLabels,
+      datasets: [{ label: 'Cases', data: statusCounts, borderWidth: 1 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  };
+
+  const categoryConfig = {
+    type: 'pie',
+    data: {
+      labels: categoryLabels,
+      datasets: [{ data: categoryCounts, borderWidth: 1 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  };
+
+  const priorityConfig = {
+    type: 'doughnut',
+    data: {
+      labels: priorityLabels,
+      datasets: [{ data: priorityCounts, borderWidth: 1 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  };
+
+  const monthlyConfig = {
+    type: 'line',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label: 'Cases per Month',
+        data: monthCounts,
+        borderWidth: 2,
+        tension: 0.35,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } }
+    }
+  };
+
+  // Desktop charts
+  makeChart('statusChart', statusConfig);
+  makeChart('categoryChart', categoryConfig);
+  makeChart('priorityChart', priorityConfig);
+  makeChart('monthlyChart', monthlyConfig);
+
+  // Mobile charts (separate canvases, same configs)
+  makeChart('statusChartMobile', statusConfig);
+  makeChart('categoryChartMobile', categoryConfig);
+  makeChart('priorityChartMobile', priorityConfig);
+  makeChart('monthlyChartMobile', monthlyConfig);
+</script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{# core/templates/registration/login.html #}
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Login | DISCRETE{% endblock %}
+
+{% block content %}
+<section class="page-wrap login-hero pt-3 pt-md-5 mt-2 mt-md-5">
+  <div class="container py-4 py-md-5">
+    <div class="row g-4 align-items-center justify-content-center">
+
+      <!-- Left info -->
+      <div class="col-12 col-lg-6 order-2 order-lg-1">
+        <div class="mb-3 text-center text-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2 me-2 mb-2 mb-sm-0">
+            <i class="bi bi-shield-lock me-1"></i> Secure Login
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2 mb-2 mb-sm-0">
+            <i class="bi bi-activity me-1"></i> Trackable Reports
+          </span>
+        </div>
+
+        <h1 class="fw-bold display-6 mb-3 text-center text-lg-start">Report With Identity</h1>
+        <p class="text-muted fs-6 fs-md-5 mb-4 text-center text-lg-start">
+          Login to submit a case using your identity, track status updates, and receive official responses through your dashboard.
+        </p>
+
+        <div class="bg-white card-soft p-3 p-md-4">
+          <div class="fw-semibold mb-2">
+            <i class="bi bi-check2-circle text-primary me-2"></i>Benefits
+          </div>
+          <ul class="text-muted small mb-0 ps-3">
+            <li>Follow up and track your case history</li>
+            <li>Receive responses and updates</li>
+            <li>Better for formal and official requests</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Login card -->
+      <div class="col-12 col-lg-5 order-1 order-lg-2">
+        <div class="bg-white card-soft p-3 p-md-5">
+
+          <!-- Breadcrumb -->
+          <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">Login</li>
+            </ol>
+          </nav>
+
+          <h2 class="fw-bold mb-1">Welcome back</h2>
+          <p class="text-muted mb-4">Sign in to continue.</p>
+
+          {% if form.errors %}
+            <div class="alert alert-danger py-2 small rounded-3">
+              Invalid credentials. Please try again.
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="id_username" class="form-label fw-semibold">Username</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input
+                  type="text"
+                  class="form-control form-control-lg"
+                  id="id_username"
+                  name="username"
+                  placeholder="Enter your username"
+                  required
+                  autocomplete="username"
+                >
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="id_password" class="form-label fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input
+                  type="password"
+                  class="form-control form-control-lg"
+                  id="id_password"
+                  name="password"
+                  placeholder="Enter your password"
+                  required
+                  autocomplete="current-password"
+                >
+                <button class="btn btn-outline-secondary px-3" type="button" id="togglePassword" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Remember + Forgot -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="remember" value="1" id="remember">
+                <label class="form-check-label" for="remember">Remember me</label>
+              </div>
+              <a href="{% url 'password_reset' %}" class="text-decoration-none small">Forgot password?</a>
+            </div>
+
+            <!-- Next (supports ?next=/dashboard/) -->
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <div class="d-grid gap-2">
+              <!-- Submit -->
+              <button type="submit" class="btn btn-primary btn-lg">
+                Login <i class="bi bi-box-arrow-in-right ms-1"></i>
+              </button>
+
+              <!-- Divider -->
+              <div class="divider-or"><span>or</span></div>
+
+              <!-- Create account (replace # with your register URL when ready) -->
+              <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+                Create Student Account <i class="bi bi-person-plus ms-1"></i>
+              </a>
+
+              <!-- Admin Login -->
+              <a href="{% url 'admin_login' %}" class="btn btn-outline-dark btn-lg">
+                Admin Login <i class="bi bi-shield-lock ms-1"></i>
+              </a>
+            </div>
+
+            <p class="text-muted small mt-4 mb-0">
+              By logging in, you agree to our
+              <a href="#" class="text-decoration-none">Terms</a> and
+              <a href="#" class="text-decoration-none">Privacy Policy</a>.
+            </p>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background-color: #f8fafc; }
+
+  /* Mobile browser-friendly height */
+  .page-wrap{
+    min-height: calc(100dvh - 120px);
+    display:flex;
+    align-items:center;
+  }
+  @media (min-width: 992px){
+    .page-wrap{ min-height: calc(100vh - 140px); }
+  }
+
+  .card-soft{
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius: 1.25rem;
+  }
+
+  .login-hero{
+    background: radial-gradient(circle at top left, #eef2ff 0%, #ffffff 65%);
+  }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color: #0d6efd;
+    border: 1px solid rgba(13,110,253,.15);
+  }
+
+  .divider-or{
+    position: relative;
+    text-align:center;
+    margin: 14px 0;
+  }
+  .divider-or:before{
+    content:"";
+    position:absolute;
+    left:0; right:0;
+    top:50%;
+    height:1px;
+    background: rgba(0,0,0,.08);
+  }
+  .divider-or span{
+    position:relative;
+    background:#fff;
+    padding: 0 10px;
+    color:#6c757d;
+    font-size: .9rem;
+  }
+
+  @media (max-width: 576px){
+    .input-group-text{ padding: .75rem .85rem; }
+    .form-control-lg{ font-size: 1rem; }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const togglePassword = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("id_password");
+
+  if (togglePassword && passwordInput) {
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  }
+</script>
+{% endblock %}

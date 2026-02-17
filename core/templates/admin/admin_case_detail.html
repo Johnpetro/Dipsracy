@@ -1,0 +1,315 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% load static %}
+{% block title %}Case {{ case.ref_code }} | DISCRETE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
+  .table thead th{white-space:nowrap;}
+  /* Make the right panel sticky only on large screens */
+  @media (min-width: 992px){
+    .sticky-card{ position: sticky; top: 90px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="row g-3 g-md-4 align-items-stretch mb-3">
+    <div class="col-12">
+      <div class="bg-white p-3 p-md-4 p-lg-5 rounded-4 card-soft border-0 position-relative overflow-hidden">
+        <div class="position-absolute top-0 end-0 translate-middle-y opacity-25"
+             style="width:260px;height:260px;background:radial-gradient(circle, rgba(13,110,253,.25) 0%, rgba(13,110,253,0) 60%);">
+        </div>
+
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 position-relative">
+          <div class="min-w-0">
+            <nav aria-label="breadcrumb" class="mb-2">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                  <a class="text-decoration-none" href="{% url 'admin_dashboard' %}">Dashboard</a>
+                </li>
+                <li class="breadcrumb-item">
+                  <a class="text-decoration-none" href="{% url 'admin_cases' %}">Cases</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ case.ref_code }}</li>
+              </ol>
+            </nav>
+
+            <div class="d-inline-flex flex-wrap align-items-center gap-2 text-muted small mb-2">
+              <span class="badge rounded-pill text-bg-light border">
+                <i class="bi bi-folder2-open me-1"></i> Case Detail
+              </span>
+              <span class="small">
+                Reference: <span class="mono fw-semibold">{{ case.ref_code }}</span>
+              </span>
+            </div>
+
+            <h3 class="fw-bold mb-1 text-truncate" style="max-width: 980px;">
+              {{ case.title|default:"(No title)" }}
+            </h3>
+
+            <div class="text-muted small">
+              Submitted: {{ case.created_at|date:"M d, Y H:i" }}
+              {% if case.department %} • Department: {{ case.department }}{% endif %}
+            </div>
+          </div>
+
+          <!-- Actions (responsive) -->
+          <div class="d-grid d-sm-flex flex-wrap gap-2 w-100 w-md-auto">
+            <a href="{% url 'admin_cases' %}" class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </a>
+            <a href="{% url 'admin_inbox' %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-chat-left-text me-1"></i> Inbox
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="row g-3 g-md-4">
+
+    <!-- Left: Details + Responses -->
+    <div class="col-12 col-lg-8">
+
+      <!-- Details -->
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h5 class="fw-semibold mb-0 text-truncate">
+              <i class="bi bi-card-text me-2"></i>Details
+            </h5>
+            <div class="text-muted small">Case content as submitted</div>
+          </div>
+
+          <!-- Status pill -->
+          <div>
+            {% if case.status == "DRAFT" %}
+              <span class="badge rounded-pill text-bg-secondary">Draft</span>
+            {% elif case.status == "SUBMITTED" %}
+              <span class="badge rounded-pill text-bg-primary">Submitted</span>
+            {% elif case.status == "RECEIVED" %}
+              <span class="badge rounded-pill text-bg-primary">Received</span>
+            {% elif case.status == "IN_REVIEW" %}
+              <span class="badge rounded-pill text-bg-warning">In Review</span>
+            {% elif case.status == "RESOLVED" %}
+              <span class="badge rounded-pill text-bg-success">Resolved</span>
+            {% elif case.status == "REJECTED" %}
+              <span class="badge rounded-pill text-bg-danger">Rejected</span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-light border text-dark">Unknown</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="p-3 rounded-4 border bg-light h-100">
+              <div class="text-muted small">Type</div>
+              <div class="fw-semibold">{{ case.case_type|default:"—" }}</div>
+
+              <div class="text-muted small mt-3">Category</div>
+              <div class="fw-semibold">{{ case.category|default:"—" }}</div>
+
+              <div class="text-muted small mt-3">Issue Type</div>
+              <div class="fw-semibold">{{ case.issue_type|default:"—" }}</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <div class="p-3 rounded-4 border bg-light h-100">
+              <div class="text-muted small">Department</div>
+              <div class="fw-semibold">{{ case.department|default:"—" }}</div>
+
+              <div class="text-muted small mt-3">Location</div>
+              <div class="fw-semibold">{{ case.location|default:"—" }}</div>
+
+              <div class="text-muted small mt-3">Priority</div>
+              <div class="fw-semibold">
+                {% with p=case.priority|default:""|upper %}
+                  {% if p == "URGENT" %}
+                    <span class="badge rounded-pill text-bg-danger">Urgent</span>
+                  {% elif p == "HIGH" %}
+                    <span class="badge rounded-pill text-bg-warning">High</span>
+                  {% elif p == "NORMAL" %}
+                    <span class="badge rounded-pill text-bg-secondary">Normal</span>
+                  {% elif p == "LOW" %}
+                    <span class="badge rounded-pill text-bg-info">Low</span>
+                  {% else %}
+                    <span class="badge rounded-pill text-bg-light border text-dark">—</span>
+                  {% endif %}
+                {% endwith %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <h6 class="fw-bold mb-2"><i class="bi bi-body-text me-2"></i>Description</h6>
+        <div class="border rounded-4 p-3 bg-white">
+          <div style="white-space:pre-wrap;">{{ case.description|default:"—" }}</div>
+        </div>
+
+        <!-- Attachment -->
+        {% if case.attachment %}
+        <div class="mt-4">
+          <h6 class="fw-bold mb-2">
+            <i class="bi bi-paperclip me-2"></i>Attachment
+          </h6>
+
+          {% with file_url=case.attachment.url file_name=case.attachment.name|lower %}
+            {% if ".jpg" in file_name or ".jpeg" in file_name or ".png" in file_name or ".gif" in file_name or ".webp" in file_name %}
+              <div class="border rounded-4 p-2 bg-light text-center">
+                <img src="{{ file_url }}"
+                     alt="Attachment"
+                     class="img-fluid rounded-3"
+                     style="max-height:420px; object-fit:contain;">
+              </div>
+
+              <div class="d-grid d-sm-flex gap-2 mt-2">
+                <a class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto"
+                   href="{{ file_url }}" target="_blank">
+                  <i class="bi bi-arrows-fullscreen me-1"></i> Open Full Size
+                </a>
+                <a class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto"
+                   href="{{ file_url }}" download>
+                  <i class="bi bi-download me-1"></i> Download
+                </a>
+              </div>
+            {% else %}
+              <div class="border rounded-4 p-3 bg-light">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="min-w-0">
+                    <div class="fw-semibold text-truncate">
+                      <i class="bi bi-paperclip me-2"></i>{{ case.attachment.name|cut:"uploads/" }}
+                    </div>
+                    <div class="text-muted small">File attachment</div>
+                  </div>
+                  <a class="btn btn-sm btn-outline-secondary rounded-3 w-100 w-sm-auto"
+                     href="{{ file_url }}" target="_blank">
+                    <i class="bi bi-download me-1"></i> Download File
+                  </a>
+                </div>
+              </div>
+            {% endif %}
+          {% endwith %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Responses -->
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="min-w-0">
+            <h5 class="fw-semibold mb-0 text-truncate">
+              <i class="bi bi-chat-left-text me-2"></i>Responses
+            </h5>
+            <div class="text-muted small">Communication history (saved in database)</div>
+          </div>
+        </div>
+
+        {% if responses %}
+          <div class="vstack gap-2">
+            {% for r in responses %}
+              <div class="border rounded-4 p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="fw-semibold">
+                    <i class="bi bi-person-badge me-1"></i>
+                    {{ r.author_name|default:r.author|default:"Admin" }}
+                  </div>
+                  <div class="text-muted small mono">
+                    {{ r.created_at|date:"M d, Y H:i" }}
+                  </div>
+                </div>
+                <div class="mt-2" style="white-space:pre-wrap;">{{ r.message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="border rounded-4 p-3 bg-light text-muted">
+            No responses yet.
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Right: Update Case -->
+    <div class="col-12 col-lg-4">
+      <div class="bg-white p-3 p-md-4 rounded-4 card-soft border-0 sticky-card">
+
+        <h5 class="fw-semibold mb-1">
+          <i class="bi bi-sliders me-2"></i>Update Case
+        </h5>
+        <div class="text-muted small mb-3">Change status and add an admin response</div>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'admin_case_detail' case.ref_code %}">
+          {% csrf_token %}
+
+          <label class="form-label fw-semibold">Status</label>
+          <select name="status" class="form-select rounded-3">
+            <option value="RECEIVED" {% if case.status == "RECEIVED" %}selected{% endif %}>Received</option>
+            <option value="IN_REVIEW" {% if case.status == "IN_REVIEW" %}selected{% endif %}>In Review</option>
+            <option value="RESOLVED" {% if case.status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+            <option value="REJECTED" {% if case.status == "REJECTED" %}selected{% endif %}>Rejected</option>
+          </select>
+
+          <label class="form-label fw-semibold mt-3">Add Response</label>
+          <textarea name="response" rows="4" class="form-control rounded-3"
+                    placeholder="Write admin response..."></textarea>
+
+          <button class="btn btn-primary w-100 mt-3 rounded-3" type="submit">
+            Save Changes <i class="bi bi-check2-circle ms-1"></i>
+          </button>
+        </form>
+
+        <hr class="my-4">
+
+        <div class="p-3 rounded-4 border bg-light">
+          <div class="text-muted small">Identity</div>
+          <div class="mt-1">
+            {% if case.is_anonymous %}
+              <span class="badge rounded-pill text-bg-dark">
+                <i class="bi bi-incognito me-1"></i> Anonymous
+              </span>
+            {% else %}
+              <span class="badge rounded-pill text-bg-light border text-dark">
+                <i class="bi bi-person-check me-1"></i> Identified
+              </span>
+            {% endif %}
+          </div>
+
+          {% if not case.is_anonymous and case.student %}
+            <div class="text-muted small mt-3">Student</div>
+            <div class="fw-semibold">{{ case.student.full_name|default:"—" }}</div>
+            <div class="text-muted small mono">{{ case.student.reg_no|default:"" }}</div>
+
+            {% if case.student.user %}
+              <div class="text-muted small mt-2">Email</div>
+              <div class="fw-semibold text-truncate">{{ case.student.user.email|default:"—" }}</div>
+            {% endif %}
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

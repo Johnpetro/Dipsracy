@@ -1,0 +1,32 @@
+<header>
+  <div class="d-flex align-items-center justify-content-between gap-2">
+
+    <!-- LEFT SIDE (Desktop Only) -->
+    <div class="min-w-0 d-none d-lg-block">
+      <div class="fw-semibold fs-5 text-truncate">
+        Admin Dashboard
+      </div>
+      <div class="text-muted small text-truncate">
+        Review submissions and manage the system
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE (Desktop Only) -->
+    <div class="d-none d-lg-flex align-items-center gap-2 ms-auto">
+
+      <!-- Admin Badge -->
+      <span class="badge rounded-pill badge-soft px-3 py-2 d-inline-flex align-items-center">
+        <i class="bi bi-shield-lock me-1"></i> Admin
+      </span>
+
+      <!-- View Cases Button -->
+      <a href="{% url 'admin_cases' %}"
+         class="btn btn-primary btn-sm rounded-3 d-flex align-items-center gap-1">
+        <i class="bi bi-list-check"></i>
+        <span>View Cases</span>
+      </a>
+
+    </div>
+
+  </div>
+</header>

@@ -1,0 +1,96 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Audit Log | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header + Search -->
+  <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+    <div class="min-w-0">
+      <h4 class="fw-bold mb-1 text-truncate">
+        <i class="bi bi-shield-lock me-2"></i>Audit Log
+      </h4>
+      <div class="text-muted small">
+        Track important system actions and changes.
+      </div>
+    </div>
+
+    <form method="get" class="d-flex flex-wrap gap-2 w-100 w-md-auto">
+      <input class="form-control flex-grow-1"
+             name="q"
+             value="{{ q|default:'' }}"
+             placeholder="Search logs...">
+      <button class="btn btn-outline-primary rounded-3" type="submit">
+        <i class="bi bi-search"></i>
+        <span class="d-none d-sm-inline ms-1">Search</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Card -->
+  <div class="bg-white p-3 p-md-4 card-soft">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h6 class="fw-semibold mb-0">
+        <i class="bi bi-clock-history me-2"></i>Recent Activity
+      </h6>
+      <span class="badge rounded-pill text-bg-light border text-dark">
+        {{ audit_logs|length|default:"0" }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width:160px;">User</th>
+            <th style="min-width:180px;">Action</th>
+            <th style="min-width:260px;">Object</th>
+            <th style="min-width:180px;">Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if audit_logs %}
+            {% for log in audit_logs %}
+            <tr>
+              <td class="fw-medium">
+                {{ log.user.username|default:"System" }}
+              </td>
+
+              <td>
+                <span class="badge rounded-pill text-bg-light border text-dark">
+                  {{ log.get_action_display }}
+                </span>
+              </td>
+
+              <td>
+                <div class="fw-semibold text-truncate" style="max-width:520px;">
+                  {{ log.object_label }}
+                </div>
+                <div class="text-muted small">
+                  {{ log.object_type }}{% if log.object_id %} #{{ log.object_id }}{% endif %}
+                </div>
+              </td>
+
+              <td class="text-muted small">
+                {{ log.created_at|date:"M d, Y H:i" }}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                No audit logs found.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

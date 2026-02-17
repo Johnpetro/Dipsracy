@@ -1,0 +1,32 @@
+<header>
+  <div class="d-flex align-items-center justify-content-between gap-2">
+
+    <!-- LEFT SIDE (Desktop Only) -->
+    <div class="min-w-0 d-none d-lg-block">
+      <div class="fw-semibold fs-5 text-truncate">
+        Student Dashboard
+      </div>
+      <div class="text-muted small text-truncate">
+        Manage cases and track progress
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE (Desktop Only) -->
+    <div class="d-none d-lg-flex align-items-center gap-2 ms-auto">
+
+      <!-- Logged In Badge -->
+      <span class="badge rounded-pill badge-soft px-3 py-2 d-inline-flex align-items-center">
+        <i class="bi bi-person-check me-1"></i> Logged in
+      </span>
+
+      <!-- New Case Button -->
+      <a href="{% url 'new_case' %}"
+         class="btn btn-primary btn-sm rounded-3 d-flex align-items-center gap-1">
+        <i class="bi bi-plus-circle"></i>
+        <span>New Case</span>
+      </a>
+
+    </div>
+
+  </div>
+</header>

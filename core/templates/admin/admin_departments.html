@@ -1,0 +1,51 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Departments | DISCRETE{% endblock %}
+{% block content %}
+<div class="container-fluid">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold"><i class="bi bi-building me-2"></i>Departments</h4>
+    <a href="#" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i> Add Department
+    </a>
+  </div>
+
+  <div class="bg-white p-4 card-soft">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Head</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if departments %}
+          {% for d in departments %}
+          <tr>
+            <td class="fw-semibold">{{ d.name }}</td>
+            <td>{{ d.head|default:"—" }}</td>
+            <td>{{ d.email|default:"—" }}</td>
+            <td>
+              {% if d.active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="#" class="btn btn-sm btn-outline-primary">Edit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No departments.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

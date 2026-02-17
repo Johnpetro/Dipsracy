@@ -1,0 +1,244 @@
+{% extends "student/layouts/student_base.html" %}
+{% load static %}
+
+{% block title %}Notifications | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  @media (max-width: 576px){
+    .container-fluid{padding-left:12px;padding-right:12px;}
+  }
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .badge-row .badge{white-space:normal;text-align:left;}
+
+  .text-break-any{overflow-wrap:anywhere;word-break:break-word;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}
+
+  /* Cards spacing on mobile */
+  .card-pad{padding:1rem;}
+  @media (min-width: 768px){ .card-pad{padding:2rem;} }
+
+  /* Header action buttons: stack on mobile */
+  .header-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;}
+  @media (max-width: 767.98px){
+    .header-actions{flex-direction:column;align-items:stretch;}
+    .header-actions .btn{width:100%;}
+  }
+
+  /* Right column sticky only on desktop */
+  @media (min-width: 992px){
+    .right-sticky{position:sticky; top:90px;}
+  }
+
+  /* Notification item */
+  .notif-item{
+    border:1px solid rgba(0,0,0,.08);
+    border-radius:1rem;
+    padding:1rem;
+  }
+</style>
+
+<div class="container-fluid">
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+      </ol>
+    </nav>
+
+    <div class="row g-3 g-lg-4 align-items-start align-items-lg-center">
+      <div class="col-12 col-lg-8">
+        <div class="badge-row mb-3">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-bell me-1"></i> Updates
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-clock-history me-1"></i> Latest first
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2">Notifications</h1>
+        <p class="text-muted mb-0">
+          See updates about your submitted cases, responses, and status changes.
+        </p>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 card-soft card-pad">
+          <div class="header-actions">
+            <button class="btn btn-outline-secondary btn-sm" id="seedBtn" type="button">
+              Add Demo Notifications <i class="bi bi-stars ms-1"></i>
+            </button>
+            <button class="btn btn-outline-danger btn-sm" id="clearBtn" type="button">
+              Clear All <i class="bi bi-trash ms-1"></i>
+            </button>
+          </div>
+          <div class="text-muted small mt-3">
+            This page reads notifications from <span class="mono">localStorage</span> (front-end demo).
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <section>
+    <div class="row g-3 g-lg-4">
+
+      <!-- Left: list -->
+      <div class="col-12 col-lg-8">
+        <div class="bg-white rounded-4 card-soft card-pad">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="fw-bold h4 mb-0">Your Updates</h2>
+            <span class="text-muted small">Total: <span id="count">0</span></span>
+          </div>
+
+          <div id="listArea">
+            <div class="text-center text-muted py-5">
+              <div class="display-6 text-primary mb-2"><i class="bi bi-bell"></i></div>
+              <div class="fw-semibold mb-1">No notifications yet</div>
+              <div class="small">Submit a case or check back later.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: tips -->
+      <div class="col-12 col-lg-4">
+        <div class="right-sticky">
+
+          <div class="bg-white rounded-4 p-4 card-soft mb-3 mb-lg-4">
+            <h5 class="fw-semibold mb-3"><i class="bi bi-lightbulb me-2"></i>Tips</h5>
+            <ul class="text-muted small mb-0 ps-3">
+              <li>Status changes appear here automatically (demo).</li>
+              <li>Open a case to read details and timeline.</li>
+              <li>Keep your reference code safe.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-4 p-4 card-soft">
+            <h5 class="fw-semibold mb-3"><i class="bi bi-link-45deg me-2"></i>Quick Links</h5>
+            <div class="d-grid gap-2">
+              <a href="{% url 'my_cases' %}" class="btn btn-outline-primary">
+                My Cases <i class="bi bi-list-check ms-1"></i>
+              </a>
+              <a href="{% url 'new_case' %}" class="btn btn-primary">
+                New Case <i class="bi bi-plus-circle ms-1"></i>
+              </a>
+              <a href="{% url 'track_case' %}" class="btn btn-outline-secondary">
+                Track by Ref <i class="bi bi-search ms-1"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="btn btn-primary rounded-circle"
+            style="position:fixed;right:18px;bottom:18px;display:none;z-index:999;">
+      <i class="bi bi-arrow-up"></i>
+    </button>
+
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Back-to-top
+  const backBtn = document.getElementById("backToTop");
+  window.addEventListener("scroll", () => {
+    backBtn.style.display = window.scrollY > 400 ? "inline-flex" : "none";
+  });
+  backBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  function nowString(){
+    const d = new Date();
+    const pad = (n)=> String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function getNotifications(){
+    return JSON.parse(localStorage.getItem("discrete_notifications") || "[]");
+  }
+  function saveNotifications(list){
+    localStorage.setItem("discrete_notifications", JSON.stringify(list));
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function render(){
+    const list = getNotifications().slice().reverse(); // latest first
+    document.getElementById("count").textContent = list.length;
+
+    const area = document.getElementById("listArea");
+    if(!list.length){
+      area.innerHTML = `
+        <div class="text-center text-muted py-5">
+          <div class="display-6 text-primary mb-2"><i class="bi bi-bell"></i></div>
+          <div class="fw-semibold mb-1">No notifications yet</div>
+          <div class="small">Submit a case or check back later.</div>
+        </div>
+      `;
+      return;
+    }
+
+    area.innerHTML = list.map(n => `
+      <div class="notif-item mb-3">
+        <div class="d-flex justify-content-between gap-2 flex-wrap">
+          <div class="fw-semibold">
+            <i class="bi bi-info-circle me-1"></i>${escapeHtml(n.title || "Update")}
+          </div>
+          <div class="text-muted small">${escapeHtml(n.time || "")}</div>
+        </div>
+
+        <div class="text-muted mt-2">${escapeHtml(n.message || "")}</div>
+
+        ${n.ref ? `
+          <div class="mt-3 d-flex gap-2 flex-wrap align-items-center">
+            <span class="badge text-bg-light border mono text-break-any">${escapeHtml(n.ref)}</span>
+            <a class="btn btn-sm btn-outline-primary" href="#">
+              Open case <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>` : ``}
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if(confirm("Clear all notifications? (demo)")){
+      saveNotifications([]);
+      render();
+    }
+  });
+
+  document.getElementById("seedBtn").addEventListener("click", () => {
+    const list = getNotifications();
+    list.push(
+      { time: nowString(), title: "Welcome to DISCRETE", message: "You are now logged in. Submit a case anytime.", ref: "" },
+      { time: nowString(), title: "Tip", message: "Use 'My Cases' to see all your submitted cases and updates.", ref: "" }
+    );
+    saveNotifications(list);
+    render();
+  });
+
+  render();
+</script>
+{% endblock %}

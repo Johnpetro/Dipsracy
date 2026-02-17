@@ -1,0 +1,203 @@
+{# core/templates/registration/admin_login.html #}
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Admin Login | DISCRETE{% endblock %}
+
+{% block content %}
+<section class="page-wrap login-hero pt-3 pt-md-5 mt-2 mt-md-5">
+  <div class="container py-4 py-md-5">
+    <div class="row g-4 align-items-center justify-content-center">
+
+      <!-- Left info -->
+      <div class="col-12 col-lg-6 order-2 order-lg-1">
+        <div class="mb-3 text-center text-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2 me-2 mb-2 mb-sm-0">
+            <i class="bi bi-shield-lock me-1"></i> Admin Access
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2 mb-2 mb-sm-0">
+            <i class="bi bi-activity me-1"></i> Manage & Respond
+          </span>
+        </div>
+
+        <h1 class="fw-bold display-6 mb-3 text-center text-lg-start">Admin Control Panel</h1>
+        <p class="text-muted fs-6 fs-md-5 mb-4 text-center text-lg-start">
+          Sign in as staff to review submissions, update case status, and provide official responses.
+        </p>
+
+        <div class="bg-white card-soft p-3 p-md-4">
+          <div class="fw-semibold mb-2">
+            <i class="bi bi-check2-circle text-primary me-2"></i>Admin tools
+          </div>
+          <ul class="text-muted small mb-0 ps-3">
+            <li>View all cases and prioritize urgent issues</li>
+            <li>Change status: Received → In Review → Resolved</li>
+            <li>Respond officially and keep an audit trail</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Login card -->
+      <div class="col-12 col-lg-5 order-1 order-lg-2">
+        <div class="bg-white card-soft p-3 p-md-5">
+
+          <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item">
+                <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">Admin Login</li>
+            </ol>
+          </nav>
+
+          <h2 class="fw-bold mb-1">Admin sign in</h2>
+          <p class="text-muted mb-4">Staff accounts only.</p>
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} py-2 small rounded-3">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="id_username" class="form-label fw-semibold">Username</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input
+                  type="text"
+                  class="form-control form-control-lg"
+                  id="id_username"
+                  name="username"
+                  placeholder="Enter admin username"
+                  required
+                  autocomplete="username"
+                >
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="id_password" class="form-label fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input
+                  type="password"
+                  class="form-control form-control-lg"
+                  id="id_password"
+                  name="password"
+                  placeholder="Enter password"
+                  required
+                  autocomplete="current-password"
+                >
+                <button class="btn btn-outline-secondary px-3" type="button" id="togglePassword" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Next -->
+            <input type="hidden" name="next" value="{% url 'admin_dashboard' %}">
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-danger btn-lg">
+                Admin Login <i class="bi bi-shield-lock ms-1"></i>
+              </button>
+
+              <div class="divider-or"><span>or</span></div>
+
+              <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                Student Login <i class="bi bi-box-arrow-in-right ms-1"></i>
+              </a>
+            </div>
+
+            <p class="text-muted small mt-4 mb-0">
+              Authorized staff only. Unauthorized access is prohibited.
+            </p>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background-color: #f8fafc; }
+
+  /* Better on mobile browsers (address bar changes height) */
+  .page-wrap{
+    min-height: calc(100dvh - 120px);
+    display:flex;
+    align-items:center;
+  }
+  @media (min-width: 992px){
+    .page-wrap{ min-height: calc(100vh - 140px); }
+  }
+
+  .card-soft{
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius: 1.25rem;
+  }
+
+  .login-hero{
+    background: radial-gradient(circle at top left, #eef2ff 0%, #ffffff 65%);
+  }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color: #0d6efd;
+    border: 1px solid rgba(13,110,253,.15);
+  }
+
+  .divider-or{
+    position: relative;
+    text-align:center;
+    margin: 14px 0;
+  }
+  .divider-or:before{
+    content:"";
+    position:absolute;
+    left:0; right:0;
+    top:50%;
+    height:1px;
+    background: rgba(0,0,0,.08);
+  }
+  .divider-or span{
+    position:relative;
+    background:#fff;
+    padding: 0 10px;
+    color:#6c757d;
+    font-size: .9rem;
+  }
+
+  /* Slightly larger tap areas on small screens */
+  @media (max-width: 576px){
+    .input-group-text{ padding: .75rem .85rem; }
+    .form-control-lg{ font-size: 1rem; }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const togglePassword = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("id_password");
+
+  if (togglePassword && passwordInput) {
+    togglePassword.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePassword.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  }
+</script>
+{% endblock %}

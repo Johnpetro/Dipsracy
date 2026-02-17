@@ -1,0 +1,272 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Inbox | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+    <div class="min-w-0">
+      <h4 class="fw-bold mb-1 text-truncate">
+        <i class="bi bi-inbox me-2"></i>Admin Inbox
+      </h4>
+      <div class="text-muted small">
+        View and manage incoming messages, replies, and follow-ups.
+      </div>
+    </div>
+
+    <div class="d-grid d-sm-flex gap-2 w-100 w-md-auto">
+      <a href="{% url 'admin_cases' %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+        <i class="bi bi-folder2-open me-1"></i> Cases
+      </a>
+      <a href="{% url 'admin_dashboard' %}" class="btn btn-primary rounded-3 w-100 w-sm-auto">
+        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white p-3 p-md-4 card-soft mb-3">
+    <form method="get" class="row g-2 g-md-3 align-items-center">
+
+      <div class="col-12 col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            class="form-control"
+            placeholder="Search by ref, subject, sender, or keyword..."
+          >
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-3">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not request.GET.status %}selected{% endif %}>All statuses</option>
+          <option value="unread" {% if request.GET.status == "unread" %}selected{% endif %}>Unread</option>
+          <option value="open" {% if request.GET.status == "open" %}selected{% endif %}>Open</option>
+          <option value="replied" {% if request.GET.status == "replied" %}selected{% endif %}>Replied</option>
+          <option value="closed" {% if request.GET.status == "closed" %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-2">
+        <select name="type" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not request.GET.type %}selected{% endif %}>All types</option>
+          <option value="complaint" {% if request.GET.type == "complaint" %}selected{% endif %}>Complaint</option>
+          <option value="recommendation" {% if request.GET.type == "recommendation" %}selected{% endif %}>Recommendation</option>
+          <option value="general" {% if request.GET.type == "general" %}selected{% endif %}>General</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-2">
+        <div class="d-grid d-sm-flex gap-2">
+          <button class="btn btn-primary rounded-3 w-100" type="submit">
+            <i class="bi bi-funnel me-1"></i> Filter
+          </button>
+          <a class="btn btn-outline-secondary rounded-3 w-100" href="{% url 'admin_inbox' %}">
+            Reset
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="row g-3">
+
+    <!-- Inbox list -->
+    <div class="col-12 col-lg-7">
+      <div class="bg-white p-0 card-soft overflow-hidden">
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3 border-bottom">
+          <div class="fw-semibold">
+            Messages
+            {% if inbox_count is not None %}
+              <span class="badge badge-soft ms-2">{{ inbox_count }}</span>
+            {% endif %}
+          </div>
+          <div class="text-muted small">
+            Showing {{ page_obj.start_index|default:"1" }}–{{ page_obj.end_index|default:inbox_count|default:"" }}
+          </div>
+        </div>
+
+        <div class="list-group list-group-flush">
+          {% if messages %}
+            {% for m in messages %}
+              {% with q=request.GET.q status=request.GET.status type=request.GET.type %}
+                <a
+                  href="{% url 'admin_inbox' %}?selected={{ m.id }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status %}&status={{ status|urlencode }}{% endif %}{% if type %}&type={{ type|urlencode }}{% endif %}{% if page_obj %}&page={{ page_obj.number }}{% endif %}"
+                  class="list-group-item list-group-item-action py-3 {% if selected and selected.id == m.id %}active{% endif %}"
+                  style="{% if selected and selected.id == m.id %}background:rgba(13,110,253,.08);color:#111;border-left:4px solid #0d6efd;{% endif %}"
+                >
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div class="min-w-0">
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="mono fw-semibold">{{ m.ref|default:"—" }}</span>
+
+                        {% if m.status == "unread" %}
+                          <span class="badge text-bg-primary">Unread</span>
+                        {% elif m.status == "open" %}
+                          <span class="badge text-bg-warning">Open</span>
+                        {% elif m.status == "replied" %}
+                          <span class="badge text-bg-success">Replied</span>
+                        {% elif m.status == "closed" %}
+                          <span class="badge text-bg-secondary">Closed</span>
+                        {% else %}
+                          <span class="badge text-bg-light text-dark">Unknown</span>
+                        {% endif %}
+
+                        {% if m.kind %}
+                          <span class="badge badge-soft text-capitalize">{{ m.kind }}</span>
+                        {% endif %}
+                      </div>
+
+                      <div class="fw-semibold text-truncate mt-1">
+                        {{ m.subject|default:"(No subject)" }}
+                      </div>
+
+                      <div class="text-muted small text-truncate">
+                        From: {{ m.sender_name|default:"Anonymous" }}
+                        {% if m.sender_email %} • {{ m.sender_email }}{% endif %}
+                        • {{ m.created_at|date:"M d, Y H:i" }}
+                      </div>
+                    </div>
+
+                    <div class="text-end flex-shrink-0">
+                      {% if m.priority == "high" %}
+                        <i class="bi bi-exclamation-triangle-fill text-danger" title="High priority"></i>
+                      {% endif %}
+                    </div>
+                  </div>
+                </a>
+              {% endwith %}
+            {% endfor %}
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+              No messages found.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3 border-top">
+          <div class="text-muted small">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+          </div>
+
+          <div class="d-flex gap-2 ms-auto">
+            {% if page_obj.has_previous %}
+              <a class="btn btn-sm btn-outline-secondary rounded-3"
+                 href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type|urlencode }}{% endif %}{% if selected %}&selected={{ selected.id }}{% endif %}">
+                <i class="bi bi-arrow-left"></i>
+                <span class="d-none d-sm-inline ms-1">Prev</span>
+              </a>
+            {% endif %}
+            {% if page_obj.has_next %}
+              <a class="btn btn-sm btn-outline-secondary rounded-3"
+                 href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status|urlencode }}{% endif %}{% if request.GET.type %}&type={{ request.GET.type|urlencode }}{% endif %}{% if selected %}&selected={{ selected.id }}{% endif %}">
+                <span class="d-none d-sm-inline me-1">Next</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Preview / Details -->
+    <div class="col-12 col-lg-5">
+      <div class="bg-white p-3 p-md-4 card-soft h-100">
+
+        {% if selected %}
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+            <div class="min-w-0">
+              <div class="text-muted small">Reference</div>
+              <div class="mono fw-bold">{{ selected.ref|default:"—" }}</div>
+            </div>
+            <div class="text-end">
+              {% if selected.status == "unread" %}
+                <span class="badge text-bg-primary">Unread</span>
+              {% elif selected.status == "open" %}
+                <span class="badge text-bg-warning">Open</span>
+              {% elif selected.status == "replied" %}
+                <span class="badge text-bg-success">Replied</span>
+              {% elif selected.status == "closed" %}
+                <span class="badge text-bg-secondary">Closed</span>
+              {% else %}
+                <span class="badge text-bg-light text-dark">Unknown</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <h5 class="fw-bold mb-1">{{ selected.subject|default:"(No subject)" }}</h5>
+          <div class="text-muted small mb-3">
+            From: {{ selected.sender_name|default:"Anonymous" }}
+            {% if selected.sender_email %} • {{ selected.sender_email }}{% endif %}
+            • {{ selected.created_at|date:"M d, Y H:i" }}
+          </div>
+
+          <div class="border rounded-4 p-3 mb-3" style="background:#f8fafc;">
+            <div class="text-muted small mb-1">Message</div>
+            <div style="white-space:pre-wrap;">{{ selected.body|default:"(No message body)" }}</div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="d-grid d-sm-flex flex-wrap gap-2">
+            <a href="{% url 'admin_case_detail' selected.ref %}" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-folder2-open me-1"></i> Open Case
+            </a>
+
+            <a href="{% url 'admin_inbox_mark' selected.id 'open' %}" class="btn btn-outline-warning rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-hourglass-split me-1"></i> Mark Open
+            </a>
+
+            <a href="{% url 'admin_inbox_mark' selected.id 'replied' %}" class="btn btn-outline-success rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-reply me-1"></i> Mark Replied
+            </a>
+
+            <a href="{% url 'admin_inbox_mark' selected.id 'closed' %}" class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto">
+              <i class="bi bi-check2-circle me-1"></i> Close
+            </a>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Reply -->
+          <form method="post" action="{% url 'admin_inbox_reply' selected.id %}">
+            {% csrf_token %}
+            <div class="mb-2 fw-semibold">Reply</div>
+
+            <div class="mb-2">
+              <textarea name="reply" rows="5" class="form-control rounded-3" placeholder="Write a response..."></textarea>
+            </div>
+
+            <div class="d-grid d-sm-flex gap-2">
+              <button class="btn btn-primary rounded-3 w-100 w-sm-auto" type="submit">
+                <i class="bi bi-send me-1"></i> Send Reply
+              </button>
+              <a class="btn btn-outline-secondary rounded-3 w-100 w-sm-auto" href="{% url 'admin_inbox' %}">
+                Cancel
+              </a>
+            </div>
+          </form>
+
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
+            Select a message to preview details.
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

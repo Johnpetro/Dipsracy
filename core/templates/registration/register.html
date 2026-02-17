@@ -1,0 +1,262 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Create Account | DISCRETE{% endblock %}
+
+{% block content %}
+<section class="page-wrap register-hero pt-3 pt-md-5 mt-2 mt-md-5">
+  <div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-6">
+        <div class="bg-white card-soft p-3 p-md-5">
+
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <span class="badge rounded-pill badge-soft px-3 py-2 mb-3">
+              <i class="bi bi-person-plus me-1"></i> Student Registration
+            </span>
+            <h1 class="fw-bold h3 mb-2">Create Your Account</h1>
+            <p class="text-muted mb-0">
+              Register to submit reports with your identity and track progress.
+            </p>
+          </div>
+
+          {% if form.errors %}
+            <div class="alert alert-danger small rounded-3">
+              <div class="fw-semibold mb-1">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                Please fix the errors below:
+              </div>
+              <ul class="mb-0">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate id="registerForm">
+            {% csrf_token %}
+
+            <!-- Full Name -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Full Name</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input
+                  type="text"
+                  class="form-control form-control-lg {% if form.full_name.errors %}is-invalid{% endif %}"
+                  name="full_name"
+                  value="{{ form.full_name.value|default:'' }}"
+                  placeholder="e.g., John Doe"
+                  required
+                  minlength="3"
+                >
+                {% if form.full_name.errors %}
+                  <div class="invalid-feedback">{{ form.full_name.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter your full name.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Registration Number -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Registration Number</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                <input
+                  type="text"
+                  class="form-control form-control-lg {% if form.reg_no.errors %}is-invalid{% endif %}"
+                  name="reg_no"
+                  value="{{ form.reg_no.value|default:'' }}"
+                  placeholder="e.g., DIT/2023/1234"
+                  required
+                >
+                {% if form.reg_no.errors %}
+                  <div class="invalid-feedback">{{ form.reg_no.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Registration number is required.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Email Address</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input
+                  type="email"
+                  class="form-control form-control-lg {% if form.email.errors %}is-invalid{% endif %}"
+                  name="email"
+                  value="{{ form.email.value|default:'' }}"
+                  placeholder="e.g., student@dit.ac.tz"
+                  required
+                  autocomplete="email"
+                >
+                {% if form.email.errors %}
+                  <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter a valid email.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input
+                  type="password"
+                  class="form-control form-control-lg {% if form.password1.errors %}is-invalid{% endif %}"
+                  id="password"
+                  name="password1"
+                  required
+                  autocomplete="new-password"
+                >
+                <button class="btn btn-outline-secondary px-3" type="button" id="togglePassword" aria-label="Toggle password">
+                  <i class="bi bi-eye"></i>
+                </button>
+
+                {% if form.password1.errors %}
+                  <div class="invalid-feedback">{{ form.password1.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter a valid password.</div>
+                {% endif %}
+              </div>
+
+              {% if form.password1.help_text %}
+                <div class="form-text small text-muted">{{ form.password1.help_text|safe }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Confirm Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                <input
+                  type="password"
+                  class="form-control form-control-lg {% if form.password2.errors %}is-invalid{% endif %}"
+                  id="confirmPassword"
+                  name="password2"
+                  required
+                  autocomplete="new-password"
+                >
+                {% if form.password2.errors %}
+                  <div class="invalid-feedback">{{ form.password2.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback" id="confirmFeedback">Passwords do not match.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+              <label class="form-check-label small" for="terms">
+                I agree to the <a href="#" class="text-decoration-none">Terms & Conditions</a> and
+                <a href="#" class="text-decoration-none">Privacy Policy</a>
+              </label>
+              <div class="invalid-feedback">You must agree before registering.</div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Create Account <i class="bi bi-check-circle ms-1"></i>
+              </button>
+            </div>
+
+            <p class="text-center text-muted small mt-4 mb-0">
+              Already have an account?
+              <a href="{% url 'login' %}" class="text-decoration-none">Login here</a>
+            </p>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+
+  /* Better on mobile browsers (address bar changes height) */
+  .page-wrap{
+    min-height: calc(100dvh - 120px);
+    display:flex;
+    align-items:center;
+  }
+  @media (min-width: 992px){
+    .page-wrap{ min-height: calc(100vh - 140px); }
+  }
+
+  .card-soft{
+    border: 1px solid rgba(0,0,0,.06);
+    box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius: 1.25rem;
+  }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color: #0d6efd;
+    border: 1px solid rgba(13,110,253,.15);
+  }
+
+  .register-hero{
+    background: radial-gradient(circle at top left, #eef2ff 0%, #ffffff 65%);
+  }
+
+  /* Tap-friendly on small screens */
+  @media (max-width: 576px){
+    .input-group-text{ padding: .75rem .85rem; }
+    .form-control-lg{ font-size: 1rem; }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const password = document.getElementById("password");
+  const togglePassword = document.getElementById("togglePassword");
+  const form = document.getElementById("registerForm");
+  const confirmPassword = document.getElementById("confirmPassword");
+
+  if (togglePassword && password) {
+    togglePassword.addEventListener("click", () => {
+      const isHidden = password.type === "password";
+      password.type = isHidden ? "text" : "password";
+      togglePassword.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      togglePassword.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  }
+
+  if (form && password && confirmPassword) {
+    form.addEventListener("submit", (e) => {
+      if (password.value !== confirmPassword.value) {
+        confirmPassword.setCustomValidity("Passwords do not match");
+      } else {
+        confirmPassword.setCustomValidity("");
+      }
+
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      form.classList.add("was-validated");
+    });
+  }
+</script>
+{% endblock %}

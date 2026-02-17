@@ -1,0 +1,339 @@
+{% extends "student/layouts/student_base.html" %}
+{% load static %}
+
+{% block title %}My Cases | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  /* Mobile padding */
+  @media (max-width: 576px){
+    .container-fluid{padding-left:12px;padding-right:12px;}
+  }
+
+  /* Prevent horizontal overflow everywhere */
+  html, body {overflow-x:hidden;}
+  .mono{overflow-wrap:anywhere; word-break:break-word;}
+  .text-break{overflow-wrap:anywhere; word-break:break-word;}
+  .min-w-0{min-width:0;} /* bootstrap helper (safe) */
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .badge-row .badge{white-space:normal;text-align:left;}
+
+  /* Nice 2-line clamp for titles (mobile especially) */
+  .line-clamp-2{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  /* Filters: make buttons full width on mobile */
+  @media (max-width: 767.98px){
+    .filters .btn{width:100%;}
+    .btn-mobile-full{width:100%;}
+  }
+
+  /* Mobile: table -> cards */
+  @media (max-width: 767.98px){
+    .cases-table{display:none;}
+    .cases-cards{display:block;}
+  }
+  @media (min-width: 768px){
+    .cases-cards{display:none;}
+  }
+
+  /* Card polish */
+  .case-card{
+    border:1px solid rgba(0,0,0,.08);
+    border-radius:1rem;
+    background:#fff;
+  }
+
+  /* Back to top button slightly smaller on mobile */
+  @media (max-width: 576px){
+    #backToTop{right:12px;bottom:12px;}
+  }
+</style>
+
+<div class="container-fluid">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4 mb-3">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">My Cases</li>
+      </ol>
+    </nav>
+
+    <div class="row g-3 g-lg-4 align-items-start align-items-lg-center">
+      <div class="col-12 col-lg-8">
+        <div class="badge-row mb-3">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-folder2-open me-1"></i> All submissions
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-funnel me-1"></i> Filter & search
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2">My Cases</h1>
+        <p class="text-muted mb-0">
+          View, filter, and open all complaints and recommendations you have submitted.
+        </p>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 p-3 p-md-4 card-soft">
+          <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div class="min-w-0">
+              <div class="text-muted small">Total cases</div>
+              <div class="fw-bold display-6 mb-0">{{ total_count|default:0 }}</div>
+            </div>
+
+            <a href="{% url 'new_case' %}" class="btn btn-primary rounded-3 btn-mobile-full">
+              New Case <i class="bi bi-plus-circle ms-1"></i>
+            </a>
+          </div>
+
+          <div class="text-muted small mt-2">
+            Drafts must be confirmed before submission.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <section>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-4 p-3 p-md-4 card-soft mb-4 filters">
+      <form class="row g-3 align-items-end" method="get">
+
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Search</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" name="q"
+                   value="{{ q|default:'' }}" placeholder="Search title, category, ref...">
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label fw-semibold">Status</label>
+          <select class="form-select" name="status">
+            <option value="" {% if not status %}selected{% endif %}>All</option>
+            <option value="DRAFT" {% if status == "DRAFT" %}selected{% endif %}>Draft</option>
+            <option value="SUBMITTED" {% if status == "SUBMITTED" %}selected{% endif %}>Submitted</option>
+            <option value="IN_REVIEW" {% if status == "IN_REVIEW" %}selected{% endif %}>In Review</option>
+            <option value="RESOLVED" {% if status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+            <option value="REJECTED" {% if status == "REJECTED" %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label fw-semibold">Type</label>
+          <select class="form-select" name="type">
+            <option value="" {% if not type %}selected{% endif %}>All</option>
+            <option value="Complaint" {% if type == "Complaint" %}selected{% endif %}>Complaint</option>
+            <option value="Recommendation" {% if type == "Recommendation" %}selected{% endif %}>Recommendation</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label fw-semibold">From</label>
+          <input type="date" class="form-control" name="from" value="{{ from|default:'' }}">
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label fw-semibold">To</label>
+          <input type="date" class="form-control" name="to" value="{{ to|default:'' }}">
+        </div>
+
+        <div class="col-12 col-md-6 d-flex flex-column flex-md-row gap-2 align-items-md-end">
+          <button class="btn btn-primary rounded-3" type="submit">
+            Apply <i class="bi bi-funnel ms-1"></i>
+          </button>
+
+          {% if q or status or type or from or to %}
+            <a class="btn btn-outline-secondary rounded-3" href="{% url 'my_cases' %}">
+              Reset <i class="bi bi-arrow-counterclockwise ms-1"></i>
+            </a>
+          {% endif %}
+
+          <div class="text-muted small mt-1 mt-md-0">
+            Tip: Filter by status <span class="fw-semibold">Draft</span> to find unsubmitted cases.
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div class="bg-white rounded-4 p-3 p-md-5 card-soft">
+
+      <!-- Desktop table -->
+      <div class="table-responsive cases-table">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Reference</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% if cases %}
+              {% for c in cases %}
+                <tr>
+                  <td class="mono fw-semibold">{{ c.ref_code }}</td>
+                  <td class="fw-semibold">{{ c.title }}</td>
+                  <td>{{ c.case_type }}</td>
+                  <td>
+                    {% if c.status == "DRAFT" %}
+                      <span class="badge text-bg-secondary">Draft</span>
+                    {% elif c.status == "SUBMITTED" %}
+                      <span class="badge text-bg-primary">Submitted</span>
+                    {% elif c.status == "IN_REVIEW" %}
+                      <span class="badge text-bg-warning text-dark">In Review</span>
+                    {% elif c.status == "RESOLVED" %}
+                      <span class="badge text-bg-success">Resolved</span>
+                    {% elif c.status == "REJECTED" %}
+                      <span class="badge text-bg-danger">Rejected</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">{{ c.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-muted">{{ c.created_at|date:"M d, Y H:i" }}</td>
+                  <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary rounded-3" href="{% url 'case_detail' c.ref_code %}">
+                      View <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  No cases found. Submit your first case.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="cases-cards">
+        {% if cases %}
+          <div class="d-grid gap-2">
+            {% for c in cases %}
+              <div class="case-card p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="min-w-0">
+                    <div class="mono fw-semibold">{{ c.ref_code }}</div>
+                    <div class="fw-semibold line-clamp-2">{{ c.title }}</div>
+                    <div class="text-muted small mt-1">
+                      {{ c.case_type }} • {{ c.created_at|date:"M d, Y H:i" }}
+                    </div>
+                  </div>
+
+                  <span class="badge rounded-pill flex-shrink-0
+                    {% if c.status == "DRAFT" %} text-bg-secondary
+                    {% elif c.status == "SUBMITTED" %} text-bg-primary
+                    {% elif c.status == "IN_REVIEW" %} text-bg-warning text-dark
+                    {% elif c.status == "RESOLVED" %} text-bg-success
+                    {% elif c.status == "REJECTED" %} text-bg-danger
+                    {% else %} text-bg-secondary
+                    {% endif %}">
+                    {% if c.get_status_display %}{{ c.get_status_display }}{% else %}{{ c.status }}{% endif %}
+                  </span>
+                </div>
+
+                <a class="btn btn-outline-primary rounded-3 w-100 mt-3"
+                   href="{% url 'case_detail' c.ref_code %}">
+                  View Case <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-4">
+            No cases found. Submit your first case.
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj and page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-4">
+          <ul class="pagination justify-content-end mb-0 flex-wrap gap-1">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status }}&type={{ type }}&from={{ from }}&to={{ to }}">
+                  Previous
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item disabled">
+              <span class="page-link">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status }}&type={{ type }}&from={{ from }}&to={{ to }}">
+                  Next
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    </div>
+
+    <!-- Back to top -->
+    <button id="backToTop" class="btn btn-primary rounded-circle"
+            style="position:fixed;right:18px;bottom:18px;display:none;z-index:999;">
+      <i class="bi bi-arrow-up"></i>
+    </button>
+
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const backBtn = document.getElementById("backToTop");
+  window.addEventListener("scroll", () => {
+    if (!backBtn) return;
+    backBtn.style.display = window.scrollY > 400 ? "inline-flex" : "none";
+  });
+  backBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+</script>
+{% endblock %}

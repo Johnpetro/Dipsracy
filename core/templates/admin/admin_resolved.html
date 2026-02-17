@@ -1,0 +1,196 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Resolved Cases | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  /* Small mobile polish (keeps your style) */
+  .page-title-wrap h4{line-height:1.2;}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+  .case-card{border:1px solid rgba(0,0,0,.06);}
+  .case-card .badge{font-weight:600;}
+</style>
+
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex align-items-start align-items-md-center justify-content-between flex-wrap gap-2 mb-3">
+    <div class="page-title-wrap">
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-check2-circle me-2 text-success"></i>Resolved Cases
+      </h4>
+      <div class="text-muted">
+        View completed cases that have been marked as resolved.
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <span class="badge rounded-pill text-bg-success align-self-center px-3 py-2">
+        {{ resolved_count|default:"0" }} Resolved
+      </span>
+      <a href="{% url 'admin_cases' %}" class="btn btn-outline-primary">
+        <i class="bi bi-folder2-open me-1"></i>
+        <span class="d-none d-sm-inline">All Cases</span>
+        <span class="d-inline d-sm-none">Cases</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="bg-white p-3 p-md-4 card-soft mb-3">
+    <form method="get" class="row g-2 align-items-center">
+
+      <div class="col-12 col-lg-9">
+        <div class="input-group">
+          <span class="input-group-text bg-light">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text"
+                 name="q"
+                 value="{{ q|default:'' }}"
+                 class="form-control"
+                 placeholder="Search by ref, title, category, student...">
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-3">
+        <div class="d-grid d-sm-flex gap-2">
+          <button class="btn btn-success flex-fill" type="submit">
+            <i class="bi bi-funnel me-1"></i> Search
+          </button>
+          <a href="{% url 'admin_resolved' %}" class="btn btn-outline-secondary flex-fill">
+            Reset
+          </a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- List -->
+  <div class="bg-white p-3 p-md-4 card-soft">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-semibold mb-0">
+        <i class="bi bi-list-check me-2 text-success"></i>Resolved List
+      </h5>
+      <span class="badge rounded-pill text-bg-success">{{ resolved_count|default:"0" }}</span>
+    </div>
+
+    {% if page_obj.object_list %}
+
+      <!-- Desktop/Table view -->
+      <div class="table-responsive d-none d-md-block">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width:180px;">Ref</th>
+              <th>Title</th>
+              <th style="width:160px;">Type</th>
+              <th style="width:170px;">Resolved On</th>
+              <th class="text-end" style="width:150px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for case in page_obj.object_list %}
+            <tr>
+              <td class="mono fw-semibold">{{ case.ref_code }}</td>
+              <td>
+                <div class="fw-medium">{{ case.title|default:"(No title)" }}</div>
+                <div class="text-muted small">Created: {{ case.created_at|date:"M d, Y H:i" }}</div>
+              </td>
+              <td>
+                <span class="badge rounded-pill text-bg-light border text-dark">
+                  {{ case.case_type }}
+                </span>
+              </td>
+              <td class="text-muted small">
+                {{ case.updated_at|date:"M d, Y H:i" }}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'admin_case_detail' case.ref_code %}"
+                   class="btn btn-sm btn-outline-success rounded-3">
+                  View <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile/Card view -->
+      <div class="d-block d-md-none">
+        <div class="row g-2">
+          {% for case in page_obj.object_list %}
+          <div class="col-12">
+            <div class="case-card rounded-4 p-3">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                  <div class="mono fw-semibold">{{ case.ref_code }}</div>
+                  <div class="fw-semibold mt-1">{{ case.title|default:"(No title)" }}</div>
+                </div>
+                <span class="badge rounded-pill text-bg-light border text-dark">
+                  {{ case.case_type }}
+                </span>
+              </div>
+
+              <div class="mt-2 small text-muted">
+                <div class="d-flex justify-content-between">
+                  <span>Created</span>
+                  <span>{{ case.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span>Resolved</span>
+                  <span>{{ case.updated_at|date:"M d, Y H:i" }}</span>
+                </div>
+              </div>
+
+              <div class="d-grid mt-3">
+                <a href="{% url 'admin_case_detail' case.ref_code %}"
+                   class="btn btn-outline-success rounded-3">
+                  View Details <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+        No resolved cases yet.
+      </div>
+    {% endif %}
+
+    <!-- Pagination (keeps q) -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mt-3">
+      <div class="text-muted small">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </div>
+
+      <div class="d-flex gap-2">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-sm btn-outline-secondary"
+             href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}">
+            <i class="bi bi-arrow-left"></i>
+            <span class="d-none d-sm-inline ms-1">Prev</span>
+          </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a class="btn btn-sm btn-outline-secondary"
+             href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}">
+            <span class="d-none d-sm-inline me-1">Next</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

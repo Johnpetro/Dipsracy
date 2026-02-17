@@ -1,0 +1,94 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Assignments | DISCRETE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+    <div class="min-w-0">
+      <h4 class="fw-bold mb-1 text-truncate">
+        <i class="bi bi-person-lines-fill me-2"></i>Case Assignments
+      </h4>
+      <div class="text-muted small">
+        Track which cases are assigned, departments involved, and assignment status.
+      </div>
+    </div>
+
+    <!-- (Optional action button) -->
+    {# <a href="#" class="btn btn-outline-primary rounded-3 w-100 w-sm-auto">
+      <i class="bi bi-plus-circle me-1"></i> New Assignment
+    </a> #}
+  </div>
+
+  <!-- Card -->
+  <div class="bg-white p-3 p-md-4 card-soft">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h6 class="fw-semibold mb-0">
+        <i class="bi bi-list-check me-2"></i>Assignments
+      </h6>
+      <span class="badge rounded-pill text-bg-light border text-dark">
+        {{ assignments|length|default:"0" }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width:160px;">Case Ref</th>
+            <th style="min-width:180px;">Assigned To</th>
+            <th style="min-width:160px;">Department</th>
+            <th style="min-width:180px;">Date Assigned</th>
+            <th style="min-width:120px;">Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if assignments %}
+            {% for a in assignments %}
+            <tr>
+              <td class="mono fw-semibold">{{ a.case_ref }}</td>
+
+              <td>
+                <div class="fw-medium">{{ a.assigned_to }}</div>
+                {# Optional extra line if you later add email/role #}
+                {# <div class="text-muted small">{{ a.assigned_to_email }}</div> #}
+              </td>
+
+              <td>
+                <span class="badge rounded-pill text-bg-light border text-dark">
+                  {{ a.department }}
+                </span>
+              </td>
+
+              <td class="text-muted small">
+                {{ a.assigned_at|date:"M d, Y H:i" }}
+              </td>
+
+              <td>
+                {% if a.active %}
+                  <span class="badge text-bg-primary">Active</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Closed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                No assignments.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

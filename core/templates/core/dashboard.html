@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+    <h2>Dashboard</h2>
+
+    <p>Welcome, <b>{{ request.user.username }}</b></p>
+
+    <!-- ✅ Proper logout (POST required in Django 6) -->
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

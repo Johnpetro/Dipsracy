@@ -1,0 +1,475 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Anonymous Report | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  :root{
+    --nav-offset: 96px;
+  }
+
+  .section-pad{
+    padding: clamp(1.75rem, 4vw, 3rem) 0;
+  }
+  @media (min-width: 992px){
+    .section-pad{
+      padding: clamp(3rem, 5vw, 4.5rem) 0;
+    }
+  }
+
+  .form-card{ border-radius: 1.25rem; }
+  .tip-card{ position: sticky; top: calc(var(--nav-offset) + 12px); }
+  @media (max-width: 991.98px){
+    .tip-card{ position: static; top: auto; }
+  }
+
+  .badge-row{ display:flex; flex-wrap:wrap; gap:.5rem; }
+  .badge-row .badge{
+    white-space:normal;
+    text-align:left;
+    line-height: 1.2;
+    overflow-wrap:anywhere;
+  }
+
+  .page-title{ font-size: clamp(1.45rem, 4.6vw, 2rem); }
+  .page-sub{ font-size: clamp(.98rem, 2.8vw, 1.1rem); }
+
+  .choice-btn{ border-radius: 1rem; padding: 1rem; text-align: left; }
+  @media (max-width: 575.98px){
+    .choice-btn{ padding: .9rem; }
+    .choice-btn .small{ font-size: .9rem; }
+  }
+
+  .actions .btn{ border-radius: 1rem; }
+  @media (max-width: 767.98px){
+    .actions .btn{ width: 100%; padding: .95rem 1rem; }
+  }
+
+  .mono, #charCount{ word-break: break-word; }
+  .form-control, .form-select{ border-radius: .9rem; }
+
+  .desc-meta{
+    display:flex;
+    gap:.75rem;
+    align-items:flex-start;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+
+  #descError{ display:none; }
+
+  /* Location gate UI */
+  .gate-box{
+    border: 1px dashed rgba(13,110,253,.25);
+    background: rgba(13,110,253,.06);
+    border-radius: 1rem;
+  }
+  .gate-row{
+    display:flex;
+    gap:.75rem;
+    align-items:flex-start;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  @media (max-width: 575.98px){
+    .gate-row .btn{ width:100%; }
+  }
+</style>
+
+<div class="container section-pad">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4 mb-3">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'get_started' %}">Report a Case</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Anonymous Report</li>
+      </ol>
+    </nav>
+
+    <div class="row g-3 g-lg-4 align-items-start align-items-lg-center">
+      <div class="col-12 col-lg-8">
+
+        <div class="badge-row mb-3 justify-content-center justify-content-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-incognito me-1"></i> Anonymous reporting
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-lock me-1"></i> Secure
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-geo-alt me-1"></i> DIT CAMP only
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2 page-title text-center text-lg-start">Submit an Anonymous Case</h1>
+        <p class="text-muted mb-0 page-sub text-center text-lg-start">
+          No login required. Please do not include personal details (name, reg number, phone, email) in your report.
+        </p>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 p-3 p-md-4 card-soft tip-card">
+          <div class="fw-semibold mb-2">
+            <i class="bi bi-shield-check me-2"></i>Privacy Tips
+          </div>
+
+          <div class="small text-muted">
+            <div class="d-flex gap-2 mb-2">
+              <i class="bi bi-check2-circle text-primary"></i>
+              <span>Don’t write your name or reg number.</span>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+              <i class="bi bi-check2-circle text-primary"></i>
+              <span>Don’t include phone/email.</span>
+            </div>
+            <div class="d-flex gap-2">
+              <i class="bi bi-check2-circle text-primary"></i>
+              <span>Save the tracking code after submit.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section>
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="bg-white form-card p-3 p-md-5 card-soft">
+
+          <h2 class="fw-bold h4 mb-1">Case Form</h2>
+          <p class="text-muted mb-4">Fields marked with <span class="text-danger">*</span> are required.</p>
+
+          <!-- LOCATION GATE (client-only) -->
+          <div id="locationGate" class="gate-box p-3 mb-4">
+            <div class="gate-row">
+              <div class="min-w-0">
+                <div class="fw-semibold">
+                  <i class="bi bi-geo-alt me-1"></i> Location verification required
+                </div>
+                <div class="small text-muted" id="gateMsg">
+                  You must verify you are inside <b>DIT CAMP</b> before submitting.
+                </div>
+                <div class="small text-muted mt-1" id="gateMeta"></div>
+              </div>
+
+              <div class="d-flex gap-2 flex-wrap">
+                <button type="button" id="verifyBtn" class="btn btn-outline-primary rounded-3">
+                  Verify Location
+                </button>
+                <button type="button" id="retryBtn" class="btn btn-outline-secondary rounded-3 d-none">
+                  Retry
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {% if form and form.errors %}
+            <div class="alert alert-danger rounded-4">
+              <div class="fw-semibold mb-1">Please fix the errors below:</div>
+              <ul class="mb-0">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <form id="anonForm" method="post" action="{% url 'anonymous_case_new' %}" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- hidden values (optional, for your logs later) -->
+            <input type="hidden" name="lat" id="lat">
+            <input type="hidden" name="lng" id="lng">
+            <input type="hidden" name="accuracy" id="accuracy">
+            <input type="hidden" name="location_ok" id="location_ok" value="0">
+
+            <!-- Case Type -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Case Type <span class="text-danger">*</span></label>
+              <div class="row g-2">
+                <div class="col-12 col-md-6">
+                  <input class="btn-check" type="radio" name="case_type" id="typeComplaint" value="Complaint"
+                         {% if request.POST.case_type == "Complaint" or not request.POST.case_type %}checked{% endif %}>
+                  <label class="btn btn-outline-primary w-100 choice-btn" for="typeComplaint">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-exclamation-triangle"></i>
+                      <div class="min-w-0">
+                        <div class="fw-semibold">Complaint</div>
+                        <div class="small text-muted">Report a problem or concern</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <input class="btn-check" type="radio" name="case_type" id="typeRecommendation" value="Recommendation"
+                         {% if request.POST.case_type == "Recommendation" %}checked{% endif %}>
+                  <label class="btn btn-outline-primary w-100 choice-btn" for="typeRecommendation">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-lightbulb"></i>
+                      <div class="min-w-0">
+                        <div class="fw-semibold">Recommendation</div>
+                        <div class="small text-muted">Suggest an improvement</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category -->
+            <div class="mb-4">
+              <label for="category" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select id="category" name="category" class="form-select" required>
+                <option value="" disabled {% if not request.POST.category %}selected{% endif %}>Select a category</option>
+                {% for val, label in form.fields.category.choices %}
+                  {% if val %}
+                    <option value="{{ val }}" {% if request.POST.category == val %}selected{% endif %}>{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">Please select a category.</div>
+            </div>
+
+            <!-- Issue Type -->
+            <div class="mb-4" id="issueTypeWrap">
+              <label for="issue_type" class="form-label fw-semibold">Issue Type <span class="text-danger">*</span></label>
+
+              <select id="issue_type" name="issue_type" class="form-select">
+                <option value="" disabled selected>Select category first</option>
+                {% for val, label in form.fields.issue_type.choices %}
+                  {% if val %}
+                    <option value="{{ val }}" data-label="{{ label }}" {% if request.POST.issue_type == val %}selected{% endif %}>
+                      {{ label }}
+                    </option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+
+              <div class="invalid-feedback">Please select an issue type.</div>
+              <div class="form-text">Issue type changes automatically based on category (complaints only).</div>
+            </div>
+
+            <!-- Priority -->
+            <div class="mb-4" id="priorityWrap">
+              <label class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+              <select id="priority" name="priority" class="form-select">
+                <option value="" disabled {% if not request.POST.priority %}selected{% endif %}>Select priority</option>
+                {% for val, label in form.fields.priority.choices %}
+                  {% if val %}
+                    <option value="{{ val }}" {% if request.POST.priority == val %}selected{% endif %}>{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">Please select a priority.</div>
+              <div class="form-text">Priority applies to complaints only.</div>
+            </div>
+
+            <!-- Title -->
+            <div class="mb-4">
+              <label for="title" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+              <input type="text"
+                     id="title"
+                     name="title"
+                     class="form-control"
+                     placeholder="Short summary"
+                     minlength="5"
+                     maxlength="80"
+                     value="{{ request.POST.title|default_if_none:'' }}"
+                     required>
+              <div class="invalid-feedback">Please enter a clear title (5–80 characters).</div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+              <label for="description" class="form-label fw-semibold">
+                Description <span class="text-danger">*</span>
+              </label>
+              <textarea id="description"
+                        name="description"
+                        class="form-control"
+                        rows="6"
+                        placeholder="Explain clearly what happened or what you recommend. Avoid personal details."
+                        minlength="20"
+                        maxlength="1200"
+                        required>{{ request.POST.description|default_if_none:'' }}</textarea>
+
+              <div class="desc-meta mt-1">
+                <div class="invalid-feedback" id="descError">
+                  Please provide at least 20 characters.
+                </div>
+                <div class="small text-muted ms-auto">
+                  <span id="charCount">0</span>/1200
+                </div>
+              </div>
+            </div>
+
+            <!-- Attachment -->
+            <div class="mb-4">
+              <label for="attachment" class="form-label fw-semibold">Attachment (optional)</label>
+              <input class="form-control"
+                     type="file"
+                     id="attachment"
+                     name="attachment"
+                     accept=".jpg,.jpeg,.png,.webp,.pdf">
+              <div class="form-text">Allowed: JPG, PNG, WEBP, PDF.</div>
+            </div>
+
+            <!-- Consent -->
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="consent" name="consent" required
+                     {% if request.POST.consent %}checked{% endif %}>
+              <label class="form-check-label" for="consent">
+                I confirm this report is truthful and does not include my identity. <span class="text-danger">*</span>
+              </label>
+              <div class="invalid-feedback">You must confirm before submitting.</div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="actions d-flex flex-column flex-md-row gap-2 gap-md-3">
+              <button id="submitBtn" type="submit" class="btn btn-primary btn-lg" disabled>
+                Submit & Get Tracking Code <i class="bi bi-send ms-1"></i>
+              </button>
+              <a href="{% url 'get_started' %}" class="btn btn-outline-secondary btn-lg">
+                Back <i class="bi bi-arrow-left-circle ms-1"></i>
+              </a>
+            </div>
+
+            <div class="small text-muted mt-3">
+              <i class="bi bi-info-circle me-1"></i>
+              After submitting, you will receive a tracking code. Save it to track your case later.
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}<script>
+  // ============================================================
+  // DEMO LOADER VERIFICATION (SIMULATED)
+  // - Shows "Verifying..." loader
+  // - After delay => VERIFIED (always true)
+  // ============================================================
+
+  const submitBtn = document.getElementById("submitBtn");
+  const verifyBtn = document.getElementById("verifyBtn");
+  const retryBtn  = document.getElementById("retryBtn");
+
+  const gateBox  = document.getElementById("locationGate");
+  const gateMsg  = document.getElementById("gateMsg");
+  const gateMeta = document.getElementById("gateMeta");
+
+  const latInput = document.getElementById("lat");
+  const lngInput = document.getElementById("lng");
+  const accInput = document.getElementById("accuracy");
+  const okInput  = document.getElementById("location_ok");
+
+  let verifying = false;
+
+  function setBox(state){
+    // state: "waiting" | "ok" | "fail"
+    if (!gateBox) return;
+
+    if (state === "ok"){
+      gateBox.style.background = "rgba(25,135,84,.08)";
+      gateBox.style.borderColor = "rgba(25,135,84,.35)";
+    } else if (state === "fail"){
+      gateBox.style.background = "rgba(220,53,69,.08)";
+      gateBox.style.borderColor = "rgba(220,53,69,.35)";
+    } else {
+      gateBox.style.background = "rgba(13,110,253,.06)";
+      gateBox.style.borderColor = "rgba(13,110,253,.25)";
+    }
+  }
+
+  function spinnerHTML(text){
+    return `
+      <span class="d-inline-flex align-items-center gap-2">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span>${text}</span>
+      </span>
+    `;
+  }
+
+  function startDemoVerification(){
+    if (verifying) return;
+    verifying = true;
+
+    // Disable submit while "verifying"
+    if (submitBtn) submitBtn.disabled = true;
+    if (okInput) okInput.value = "0";
+
+    // UI: show loader
+    setBox("waiting");
+    if (gateMsg) gateMsg.innerHTML = spinnerHTML("Verifying location…");
+    if (gateMeta) gateMeta.innerHTML = "Please wait a moment (demo simulation).";
+
+    verifyBtn?.setAttribute("disabled", "disabled");
+    retryBtn?.classList.add("d-none");
+
+    // Simulate API/GPS delay
+    const delayMs = 2200; // change to 1500/3000 if you want
+    window.setTimeout(() => {
+      // Fake values (optional)
+      if (latInput) latInput.value = "-6.7924";
+      if (lngInput) lngInput.value = "39.2083";
+      if (accInput) accInput.value = "10";
+
+      // ALWAYS TRUE
+      if (okInput) okInput.value = "1";
+      if (submitBtn) submitBtn.disabled = false;
+
+      setBox("ok");
+      if (gateMsg) gateMsg.innerHTML = "✅ Verified (Demo): You can submit now.";
+      if (gateMeta) gateMeta.innerHTML = "Demo: verification is simulated and always returns true.";
+
+      verifyBtn?.removeAttribute("disabled");
+      verifying = false;
+    }, delayMs);
+  }
+
+  // Buttons
+  verifyBtn?.addEventListener("click", startDemoVerification);
+  retryBtn?.addEventListener("click", startDemoVerification);
+
+  // Auto-run on page load (optional)
+  document.addEventListener("DOMContentLoaded", () => {
+    startDemoVerification();
+  });
+
+  // Extra safety: never block submit in demo
+  const form = document.getElementById("anonForm");
+  form?.addEventListener("submit", () => {
+    if (okInput) okInput.value = "1";
+  });
+</script>
+
+{% endblock %}

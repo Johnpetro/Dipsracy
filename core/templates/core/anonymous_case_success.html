@@ -1,0 +1,162 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Submission Successful | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  /* Responsive + consistent typography (matches your updated base) */
+  .success-wrap{padding:3rem 0;}
+  @media (min-width: 992px){ .success-wrap{padding:4.5rem 0;} }
+
+  .success-card{
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius:1.25rem;
+  }
+
+  .icon-wrap{
+    width:72px;height:72px;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;justify-content:center;
+    background:rgba(25,135,84,.08);
+    border:1px solid rgba(25,135,84,.18);
+  }
+  .icon-wrap i{font-size:2rem;}
+
+  /* Title sizing */
+  .page-title{font-size:1.55rem;}
+  .page-sub{font-size:1rem;}
+  @media (min-width: 992px){
+    .page-title{font-size:2rem;}
+    .page-sub{font-size:1.1rem;}
+  }
+
+  /* Tracking box */
+  .code-box{
+    background:#f8fafc;
+    border:1px solid rgba(0,0,0,.06);
+    border-radius:1.25rem;
+  }
+  .ref-code{
+    font-size:1.85rem;
+    letter-spacing:.03em;
+    word-break:break-word;
+  }
+  @media (min-width: 768px){
+    .ref-code{font-size:2.2rem;}
+  }
+
+  /* Buttons full width on mobile */
+  .actions .btn{border-radius:1rem;}
+  @media (max-width: 767.98px){
+    .actions .btn{width:100%;}
+  }
+</style>
+
+<div class="container success-wrap">
+
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+      <div class="bg-white p-3 p-md-5 text-center success-card">
+
+        <!-- Success Icon -->
+        <div class="mb-3">
+          <div class="icon-wrap">
+            <i class="bi bi-check-circle-fill text-success"></i>
+          </div>
+        </div>
+
+        <h1 class="fw-bold mb-2 page-title">Anonymous Report Submitted Successfully</h1>
+
+        <p class="text-muted mb-4 page-sub">
+          Your case has been received securely.
+          Please save your tracking code below to monitor progress.
+        </p>
+
+        <!-- Tracking Code Box -->
+        <div class="code-box p-3 p-md-4 mb-3">
+          <div class="small text-muted mb-2">
+            <i class="bi bi-key me-1"></i> Your Tracking Code
+          </div>
+
+          <div class="fw-bold mono text-primary ref-code" id="refCode">
+            {{ ref_code }}
+          </div>
+
+          <div class="small text-muted mt-2 mb-0">
+            Save this code somewhere safe. You will need it to track your case.
+          </div>
+
+          <!-- Optional: Copy button (nice on mobile) -->
+          <div class="d-grid d-sm-flex justify-content-center gap-2 mt-3">
+            <button type="button" class="btn btn-outline-primary rounded-3" id="copyBtn">
+              Copy Code <i class="bi bi-clipboard ms-1"></i>
+            </button>
+          </div>
+          <div class="small text-muted mt-2" id="copyMsg" style="display:none;">
+            Copied to clipboard.
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="actions d-flex flex-column flex-md-row justify-content-center gap-2 gap-md-3 mt-3">
+          <a href="{% url 'track_case' %}" class="btn btn-primary btn-lg">
+            Track My Case <i class="bi bi-search ms-1"></i>
+          </a>
+
+          <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+            Back to Home <i class="bi bi-house ms-1"></i>
+          </a>
+        </div>
+
+        <!-- Warning Note -->
+        <div class="alert alert-warning mt-4 rounded-4 text-start mb-0">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Because this is an anonymous report, we cannot recover your tracking code.
+          If you lose it, the case cannot be tracked.
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function(){
+    const codeEl = document.getElementById("refCode");
+    const btn = document.getElementById("copyBtn");
+    const msg = document.getElementById("copyMsg");
+    if (!codeEl || !btn) return;
+
+    btn.addEventListener("click", async () => {
+      const text = (codeEl.textContent || "").trim();
+      try{
+        await navigator.clipboard.writeText(text);
+        if (msg){
+          msg.style.display = "block";
+          setTimeout(() => msg.style.display = "none", 1500);
+        }
+      }catch(e){
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (msg){
+          msg.style.display = "block";
+          setTimeout(() => msg.style.display = "none", 1500);
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}

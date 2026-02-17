@@ -1,0 +1,324 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}Tasks | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+  .task-card{border:1px solid rgba(0,0,0,.06);}
+  .badge-soft{background:rgba(13,110,253,.08);color:#0d6efd;border:1px solid rgba(13,110,253,.2);}
+  .form-help{font-size:.875rem;}
+</style>
+
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex align-items-start align-items-md-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-list-task me-2 text-primary"></i>Admin Tasks
+      </h4>
+      <div class="text-muted">
+        Track work items assigned to admins (follow-ups, investigations, calls, approvals).
+      </div>
+    </div>
+
+    <div class="d-grid d-sm-flex gap-2">
+      <a href="{% url 'admin_cases' %}" class="btn btn-outline-primary">
+        <i class="bi bi-folder2-open me-1"></i>
+        <span class="d-none d-sm-inline">Cases</span>
+        <span class="d-inline d-sm-none">Cases</span>
+      </a>
+      <a href="{% url 'admin_task_new' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> New Task
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white p-3 p-md-4 card-soft mb-3">
+    <form method="get" class="row g-2 align-items-center">
+
+      <!-- Search -->
+      <div class="col-12 col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input type="text"
+                 name="q"
+                 value="{{ q|default:'' }}"
+                 class="form-control"
+                 placeholder="Search by title, notes, case ref, assigned to...">
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="col-6 col-lg-3">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not status %}selected{% endif %}>All Case Status</option>
+
+          {% if case_status_choices %}
+            {% for key,label in case_status_choices %}
+              <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="new" {% if status == "new" %}selected{% endif %}>New</option>
+            <option value="in_review" {% if status == "in_review" %}selected{% endif %}>In Review</option>
+            <option value="resolved" {% if status == "resolved" %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if status == "rejected" %}selected{% endif %}>Rejected</option>
+            <option value="escalated" {% if status == "escalated" %}selected{% endif %}>Escalated</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <!-- Priority -->
+      <div class="col-6 col-lg-2">
+        <select name="priority" class="form-select" onchange="this.form.submit()">
+          <option value="" {% if not priority %}selected{% endif %}>All Priority</option>
+          <option value="low" {% if priority == "low" %}selected{% endif %}>Low</option>
+          <option value="normal" {% if priority == "normal" %}selected{% endif %}>Normal</option>
+          <option value="high" {% if priority == "high" %}selected{% endif %}>High</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div class="col-12 col-lg-2">
+        <div class="d-grid d-sm-flex gap-2">
+          <button class="btn btn-primary flex-fill" type="submit">
+            <i class="bi bi-funnel me-1"></i> Filter
+          </button>
+          <a href="{% url 'admin_tasks' %}" class="btn btn-outline-secondary flex-fill">
+            Reset
+          </a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Tasks -->
+  <div class="bg-white p-3 p-md-4 card-soft">
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="fw-semibold mb-0">
+        <i class="bi bi-kanban me-2"></i>Task List
+      </h5>
+      <span class="badge rounded-pill badge-soft">{{ tasks_count|default:"0" }}</span>
+    </div>
+
+    {% if page_obj and page_obj.object_list %}
+
+      <!-- Desktop/Table view -->
+      <div class="table-responsive d-none d-md-block">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Task</th>
+              <th>Case Ref</th>
+              <th>Assigned To</th>
+              <th>Case Status</th>
+              <th>Priority</th>
+              <th>Due</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in page_obj.object_list %}
+            <tr>
+              <td class="fw-semibold">{{ t.title }}</td>
+
+              <td class="mono">
+                {% if t.case %}{{ t.case.ref_code }}{% else %}<span class="text-muted">—</span>{% endif %}
+              </td>
+
+              <td>
+                {% if t.assigned_to %}
+                  {{ t.assigned_to.get_full_name|default:t.assigned_to.username }}
+                {% else %}
+                  <span class="text-muted">Unassigned</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if t.case %}
+                  {% with label=t.case.get_status_display key=t.case.status %}
+                    {% if key == "resolved" %}
+                      <span class="badge text-bg-success">{{ label }}</span>
+                    {% elif key == "escalated" %}
+                      <span class="badge text-bg-danger">{{ label }}</span>
+                    {% elif key == "rejected" %}
+                      <span class="badge text-bg-secondary">{{ label }}</span>
+                    {% elif key == "in_review" or key == "in_progress" or key == "pending" %}
+                      <span class="badge text-bg-warning">{{ label }}</span>
+                    {% else %}
+                      <span class="badge text-bg-primary">{{ label }}</span>
+                    {% endif %}
+                  {% endwith %}
+                {% else %}
+                  <span class="badge text-bg-light text-dark">No case</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if t.priority == "high" %}
+                  <span class="badge text-bg-danger">High</span>
+                {% elif t.priority == "low" %}
+                  <span class="badge text-bg-light text-dark">Low</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Normal</span>
+                {% endif %}
+              </td>
+
+              <td class="text-muted small">
+                {% if t.due_at %}{{ t.due_at|date:"M d, Y H:i" }}{% else %}—{% endif %}
+              </td>
+
+              <td class="text-end">
+                <div class="d-inline-flex gap-2">
+                  <a href="{% url 'admin_task_edit' t.id %}" class="btn btn-sm btn-outline-primary">
+                    Edit <i class="bi bi-pencil ms-1"></i>
+                  </a>
+
+                  <form method="post"
+                        action="{% url 'admin_task_delete' t.id %}"
+                        class="d-inline"
+                        onsubmit="return confirm('Delete this task? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      Delete <i class="bi bi-trash ms-1"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile/Card view -->
+      <div class="d-block d-md-none">
+        <div class="row g-2">
+          {% for t in page_obj.object_list %}
+          <div class="col-12">
+            <div class="task-card rounded-4 p-3">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <div>
+                  <div class="fw-semibold">{{ t.title }}</div>
+                  <div class="text-muted small mt-1">
+                    Case:
+                    {% if t.case %}
+                      <span class="mono">{{ t.case.ref_code }}</span>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="text-end">
+                  {% if t.priority == "high" %}
+                    <span class="badge text-bg-danger">High</span>
+                  {% elif t.priority == "low" %}
+                    <span class="badge text-bg-light text-dark">Low</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Normal</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="mt-2 small text-muted">
+                <div class="d-flex justify-content-between">
+                  <span>Assigned</span>
+                  <span>
+                    {% if t.assigned_to %}
+                      {{ t.assigned_to.get_full_name|default:t.assigned_to.username }}
+                    {% else %}
+                      Unassigned
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Status</span>
+                  <span>
+                    {% if t.case %}
+                      {% with label=t.case.get_status_display key=t.case.status %}
+                        {% if key == "resolved" %}
+                          <span class="badge text-bg-success">{{ label }}</span>
+                        {% elif key == "escalated" %}
+                          <span class="badge text-bg-danger">{{ label }}</span>
+                        {% elif key == "rejected" %}
+                          <span class="badge text-bg-secondary">{{ label }}</span>
+                        {% elif key == "in_review" or key == "in_progress" or key == "pending" %}
+                          <span class="badge text-bg-warning">{{ label }}</span>
+                        {% else %}
+                          <span class="badge text-bg-primary">{{ label }}</span>
+                        {% endif %}
+                      {% endwith %}
+                    {% else %}
+                      <span class="badge text-bg-light text-dark">No case</span>
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <span>Due</span>
+                  <span>{% if t.due_at %}{{ t.due_at|date:"M d, Y H:i" }}{% else %}—{% endif %}</span>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 mt-3">
+                <a href="{% url 'admin_task_edit' t.id %}" class="btn btn-outline-primary rounded-3">
+                  Edit <i class="bi bi-pencil ms-1"></i>
+                </a>
+
+                <form method="post"
+                      action="{% url 'admin_task_delete' t.id %}"
+                      onsubmit="return confirm('Delete this task? This action cannot be undone.');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger rounded-3 w-100">
+                    Delete <i class="bi bi-trash ms-1"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-clipboard-check fs-4 d-block mb-2"></i>
+        No tasks yet.
+      </div>
+    {% endif %}
+
+    <!-- Pagination (keeps filters) -->
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mt-3">
+      <div class="text-muted small">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </div>
+
+      <div class="d-flex gap-2">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-sm btn-outline-secondary"
+             href="?q={{ q|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}&page={{ page_obj.previous_page_number }}">
+            <i class="bi bi-arrow-left"></i>
+            <span class="d-none d-sm-inline ms-1">Prev</span>
+          </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a class="btn btn-sm btn-outline-secondary"
+             href="?q={{ q|urlencode }}&status={{ status|urlencode }}&priority={{ priority|urlencode }}&page={{ page_obj.next_page_number }}">
+            <span class="d-none d-sm-inline me-1">Next</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

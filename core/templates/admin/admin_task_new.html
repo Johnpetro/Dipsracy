@@ -1,0 +1,141 @@
+{% extends "admin/layouts/admin_base.html" %}
+{% block title %}New Task | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  .form-help{font-size:.875rem;}
+</style>
+
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex align-items-start align-items-md-center justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+      <div class="d-inline-flex align-items-center gap-2 text-muted small mb-2 flex-wrap">
+        <span class="badge rounded-pill text-bg-light border">
+          <i class="bi bi-plus-circle me-1"></i> Create
+        </span>
+        <span class="small">Task Management</span>
+      </div>
+
+      <h4 class="fw-bold mb-1">
+        <i class="bi bi-list-task me-2 text-primary"></i>New Task
+      </h4>
+
+      <div class="text-muted">
+        Create a task for follow-ups and internal actions.
+      </div>
+    </div>
+
+    <div class="d-grid d-sm-flex gap-2">
+      <a href="{% url 'admin_tasks' %}" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+    </div>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="bg-white p-3 p-md-5 rounded-4 card-soft border-0">
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-4">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="row g-3">
+
+        <!-- Title -->
+        <div class="col-12 col-lg-8">
+          <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+          {% else %}
+            <div class="text-muted form-help mt-1">Example: “Call student to confirm evidence”</div>
+          {% endif %}
+        </div>
+
+        <!-- Case -->
+        <div class="col-12 col-lg-4">
+          <label class="form-label fw-semibold">Case <span class="text-danger">*</span></label>
+          {{ form.case }}
+          {% if form.case.errors %}<div class="text-danger small mt-1">{{ form.case.errors }}</div>{% endif %}
+          <div class="text-muted form-help mt-1">Select the case this task belongs to.</div>
+        </div>
+
+        <!-- Assigned -->
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Assigned To <span class="text-danger">*</span></label>
+          {{ form.assigned_to }}
+          {% if form.assigned_to.errors %}<div class="text-danger small mt-1">{{ form.assigned_to.errors }}</div>{% endif %}
+          <div class="text-muted form-help mt-1">Choose the admin responsible for this task.</div>
+        </div>
+
+        <!-- Priority -->
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+          {{ form.priority }}
+          {% if form.priority.errors %}<div class="text-danger small mt-1">{{ form.priority.errors }}</div>{% endif %}
+        </div>
+
+        <!-- Due -->
+        <div class="col-12 col-md-4">
+          <label class="form-label fw-semibold">Due At <span class="text-danger">*</span></label>
+          {{ form.due_at }}
+          {% if form.due_at.errors %}<div class="text-danger small mt-1">{{ form.due_at.errors }}</div>{% endif %}
+          <div class="text-muted form-help mt-1">Set the deadline for follow-up.</div>
+        </div>
+
+        <!-- Auto status info -->
+        <div class="col-12">
+          <div class="alert alert-light border rounded-4 mb-0 d-flex align-items-start gap-2">
+            <i class="bi bi-info-circle mt-1"></i>
+            <div>
+              <div class="fw-semibold">Auto Status</div>
+              <div class="text-muted form-help">
+                Task status is automatically taken from the selected case.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="col-12">
+          <label class="form-label fw-semibold">Notes</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors }}</div>{% endif %}
+          <div class="text-muted form-help mt-1">Optional: add details or steps to complete the task.</div>
+        </div>
+
+      </div>
+
+      <hr class="my-4">
+
+      <!-- Actions -->
+      <div class="d-grid d-sm-flex gap-2">
+        <button class="btn btn-primary rounded-3" type="submit">
+          Save Task <i class="bi bi-check2-circle ms-1"></i>
+        </button>
+
+        <a href="{% url 'admin_tasks' %}" class="btn btn-outline-secondary rounded-3">
+          Cancel
+        </a>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}

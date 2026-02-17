@@ -1,0 +1,251 @@
+{% extends "student/layouts/student_base.html" %}
+{% load static %}
+
+{% block title %}Profile | DISCRETE{% endblock %}
+
+{% block content %}
+<style>
+  @media (max-width: 576px){
+    .container-fluid{padding-left:12px;padding-right:12px;}
+  }
+
+  .badge-row{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .badge-row .badge{white-space:normal;text-align:left;}
+
+  .text-break-any{overflow-wrap:anywhere;word-break:break-word;}
+
+  /* Buttons full width on mobile */
+  .action-btns{display:flex;flex-direction:column;gap:.75rem;}
+  @media (min-width: 768px){ .action-btns{flex-direction:row;gap:1rem;} }
+  @media (max-width: 767.98px){
+    .action-btns .btn{width:100%;}
+  }
+
+  /* Sticky right column only on desktop */
+  @media (min-width: 992px){
+    .right-sticky{position:sticky; top:90px;}
+  }
+</style>
+
+<div class="container-fluid">
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-4 mb-3">
+        <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %} me-1"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Header -->
+  <section class="mb-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'dashboard' %}">Dashboard</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Profile</li>
+      </ol>
+    </nav>
+
+    <div class="row g-3 g-lg-4 align-items-start align-items-lg-center">
+      <div class="col-12 col-lg-8">
+        <div class="badge-row mb-3">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-person-circle me-1"></i> Account
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-lock me-1"></i> Security
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2">Profile</h1>
+        <p class="text-muted mb-0">
+          View and update your personal information, and manage your password.
+        </p>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="bg-white rounded-4 p-3 p-md-4 card-soft">
+          <div class="text-muted small">Account status</div>
+          <div class="fw-semibold">
+            <i class="bi bi-check-circle text-success me-1"></i> Active
+          </div>
+
+          <div class="text-muted small mt-2">Role</div>
+          <div class="fw-semibold">Student</div>
+
+          <div class="text-muted small mt-2">Last updated</div>
+          <div class="fw-semibold">
+            {% if request.user.profile.created_at %}
+              {{ request.user.profile.created_at|date:"M d, Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content -->
+  <section>
+    <div class="row g-3 g-lg-4">
+
+      <!-- Profile info -->
+      <div class="col-12 col-lg-7">
+        <div class="bg-white rounded-4 p-3 p-md-5 card-soft">
+          <h2 class="fw-bold h4 mb-1">Personal Information</h2>
+          <p class="text-muted mb-4">
+            Update your info. Changes will be saved to the database.
+          </p>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-4">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <form id="profileForm" method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Full Name</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input
+                  type="text"
+                  class="form-control {% if form.full_name.errors %}is-invalid{% endif %}"
+                  name="full_name"
+                  value="{{ form.full_name.value|default:'' }}"
+                  required
+                  minlength="3"
+                >
+                {% if form.full_name.errors %}
+                  <div class="invalid-feedback">{{ form.full_name.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter your name.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Registration Number</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                <input
+                  type="text"
+                  class="form-control mono text-break-any {% if form.reg_no.errors %}is-invalid{% endif %}"
+                  name="reg_no"
+                  value="{{ form.reg_no.value|default:'' }}"
+                  required
+                  minlength="5"
+                >
+                {% if form.reg_no.errors %}
+                  <div class="invalid-feedback">{{ form.reg_no.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter your registration number.</div>
+                {% endif %}
+              </div>
+              <div class="form-text">Format: DIT/YYYY/1234</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Email</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input
+                  type="email"
+                  class="form-control text-break-any {% if form.email.errors %}is-invalid{% endif %}"
+                  name="email"
+                  value="{{ form.email.value|default:'' }}"
+                  required
+                >
+                {% if form.email.errors %}
+                  <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                {% else %}
+                  <div class="invalid-feedback">Please enter a valid email.</div>
+                {% endif %}
+              </div>
+              <div class="form-text">Use your official email if available.</div>
+            </div>
+
+            <div class="action-btns">
+              <button type="submit" class="btn btn-primary btn-lg rounded-3">
+                Save Changes <i class="bi bi-check-circle ms-1"></i>
+              </button>
+              <button type="reset" class="btn btn-outline-secondary btn-lg rounded-3" id="resetBtn">
+                Reset <i class="bi bi-arrow-counterclockwise ms-1"></i>
+              </button>
+            </div>
+
+            <div class="alert alert-light border small text-muted mt-4 mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              Your name + registration number are stored in <span class="fw-semibold">StudentProfile</span>.
+              Your email is stored in the <span class="fw-semibold">User</span> account.
+            </div>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="col-12 col-lg-5">
+        <div class="right-sticky">
+          <div class="bg-white rounded-4 p-3 p-md-5 card-soft">
+            <h2 class="fw-bold h4 mb-1">Security</h2>
+            <p class="text-muted mb-4">Manage your password securely.</p>
+
+            <div class="d-grid gap-2">
+              <a href="{% url 'password_reset' %}" class="btn btn-outline-primary btn-lg rounded-3">
+                Reset Password <i class="bi bi-key ms-1"></i>
+              </a>
+
+              <button class="btn btn-outline-secondary btn-lg rounded-3" type="button" disabled>
+                Change Password (coming soon) <i class="bi bi-shield-lock ms-1"></i>
+              </button>
+            </div>
+
+            <div class="alert alert-light border small text-muted mt-4 mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              Password updates should be handled by Django backend (hashing + validation).
+            </div>
+          </div>
+
+          <div class="bg-white rounded-4 p-4 card-soft mt-3 mt-lg-4">
+            <h6 class="fw-semibold mb-2"><i class="bi bi-gear me-2"></i>Account</h6>
+            <p class="text-muted small mb-3">Quick account actions.</p>
+            <div class="d-grid gap-2">
+              <a class="btn btn-outline-primary rounded-3" href="{% url 'my_cases' %}">
+                View My Cases <i class="bi bi-list-check ms-1"></i>
+              </a>
+              <a class="btn btn-primary rounded-3" href="{% url 'new_case' %}">
+                New Case <i class="bi bi-plus-circle ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const form = document.getElementById("profileForm");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      form.classList.add("was-validated");
+    });
+  }
+</script>
+{% endblock %}

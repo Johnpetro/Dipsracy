@@ -1,0 +1,301 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Report a Case | DISCRETE{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ===== Mobile-first + consistent ===== */
+
+  /* Better fixed-navbar spacing across devices */
+  .page-hero{
+    background: radial-gradient(circle at top left, #eef2ff 0%, #ffffff 65%);
+    border-bottom: 1px solid rgba(0,0,0,.06);
+    padding-top: clamp(4.5rem, 8vw, 6.25rem); /* responsive navbar offset */
+  }
+
+  .badge-soft{
+    background: rgba(13,110,253,.08);
+    color: #0d6efd;
+    border: 1px solid rgba(13,110,253,.15);
+  }
+
+  .badge-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+  }
+  .badge-row .badge{
+    white-space:normal;
+    text-align:left;
+    line-height: 1.2;
+  }
+
+  .how-card,
+  .option-card{
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 .75rem 1.5rem rgba(0,0,0,.04);
+    border-radius:1.25rem;
+    background:#fff;
+  }
+
+  /* Hover only on devices that actually hover (not phones) */
+  @media (hover:hover) and (pointer:fine){
+    .option-card{
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .option-card:hover{
+      transform: translateY(-6px);
+      box-shadow: 0 1rem 2rem rgba(0,0,0,.08);
+    }
+  }
+
+  .icon-tile{
+    border-radius:1rem;
+    padding: .9rem;
+    background: rgba(13,110,253,.10);
+    color:#0d6efd;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex: 0 0 auto;
+  }
+
+  /* Prevent text overflow beside icon */
+  .min-w-0{ min-width: 0; }
+  .min-w-0 h3, .min-w-0 .small{
+    overflow-wrap: anywhere;
+  }
+
+  /* Headings sizing */
+  .hero-title{ font-size: clamp(1.5rem, 5vw, 2rem); }
+  .hero-sub{ font-size: clamp(1rem, 2.8vw, 1.1rem); }
+
+  /* Section padding that feels good on phone */
+  .section-y{ padding: 1.75rem 0; }
+  @media (min-width: 992px){
+    .section-y{ padding: 3rem 0; }
+  }
+
+  /* Buttons full width on mobile */
+  @media (max-width: 767.98px){
+    .btn-lg{
+      padding: .95rem 1rem;
+      width: 100%;
+    }
+  }
+
+  /* CTA block */
+  .cta-block{
+    background: linear-gradient(135deg, rgba(13,110,253,.10), rgba(99,102,241,.10));
+    border:1px solid rgba(0,0,0,.06);
+    border-radius:1.25rem;
+  }
+</style>
+
+<!-- ===================== -->
+<!-- PAGE HERO -->
+<!-- ===================== -->
+<section class="page-hero">
+  <div class="container py-3 py-lg-5">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+          <a class="text-decoration-none" href="{% url 'home' %}">Home</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+          Report a Case
+        </li>
+      </ol>
+    </nav>
+
+    <div class="row align-items-start align-items-lg-center g-3 g-lg-4">
+
+      <div class="col-12 col-lg-8">
+
+        <!-- Trust badges -->
+        <div class="badge-row mb-3 justify-content-center justify-content-lg-start">
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-shield-lock me-1"></i> Secure
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-incognito me-1"></i> Anonymous option
+          </span>
+          <span class="badge rounded-pill badge-soft px-3 py-2">
+            <i class="bi bi-activity me-1"></i> Trackable cases
+          </span>
+        </div>
+
+        <h1 class="fw-bold mb-2 hero-title text-center text-lg-start">Report a Case</h1>
+
+        <p class="text-muted mb-0 hero-sub text-center text-lg-start">
+          Choose how you want to submit your complaint or recommendation.
+          Your safety and privacy matter.
+        </p>
+
+      </div>
+
+      <!-- How it works box -->
+      <div class="col-12 col-lg-4">
+        <div class="how-card p-3 p-md-4">
+          <div class="fw-semibold mb-3">
+            <i class="bi bi-info-circle me-2"></i>How it Works
+          </div>
+
+          <div class="small text-muted">
+            <div class="d-flex gap-2 mb-2">
+              <span class="text-primary fw-bold">1.</span>
+              <span>Choose anonymous or identified reporting.</span>
+            </div>
+
+            <div class="d-flex gap-2 mb-2">
+              <span class="text-primary fw-bold">2.</span>
+              <span>Submit details and optional attachments.</span>
+            </div>
+
+            <div class="d-flex gap-2">
+              <span class="text-primary fw-bold">3.</span>
+              <span>Track progress and receive responses.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== -->
+<!-- OPTIONS -->
+<!-- ===================== -->
+<section class="section-y">
+  <div class="container">
+
+    <div class="row g-3 g-lg-4 justify-content-center">
+
+      <!-- Anonymous -->
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="option-card p-3 p-md-4 h-100">
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="icon-tile">
+              <i class="bi bi-incognito fs-3"></i>
+            </div>
+
+            <div class="min-w-0">
+              <h3 class="fw-semibold mb-0 h5">Report Anonymously</h3>
+              <div class="text-muted small">No login required</div>
+            </div>
+          </div>
+
+          <p class="text-muted mb-4">
+            Submit your case without logging in.
+            No personal data is collected.
+            Your identity remains hidden.
+          </p>
+
+          <ul class="list-unstyled small text-muted mb-4">
+            <li class="mb-2">
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              Ideal for sensitive issues
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              No account needed
+            </li>
+            <li>
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              Receive a reference code
+            </li>
+          </ul>
+
+          <a href="{% url 'anonymous_case_new' %}" class="btn btn-primary btn-lg">
+            Continue Anonymously
+            <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- Identified -->
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="option-card p-3 p-md-4 h-100 border border-primary border-opacity-25">
+
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="icon-tile">
+              <i class="bi bi-person-check fs-3"></i>
+            </div>
+
+            <div class="min-w-0">
+              <h3 class="fw-semibold mb-0 h5">Report With Identity</h3>
+              <div class="text-muted small">Login required</div>
+            </div>
+          </div>
+
+          <p class="text-muted mb-4">
+            Log in to submit a case with your identity.
+            Enables follow-up, tracking, and official responses.
+          </p>
+
+          <ul class="list-unstyled small text-muted mb-4">
+            <li class="mb-2">
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              Track full case history
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              Get responses in dashboard
+            </li>
+            <li>
+              <i class="bi bi-check2-circle text-primary me-2"></i>
+              Better for formal requests
+            </li>
+          </ul>
+
+          <a href="{% url 'login' %}?next={% url 'new_case' %}" class="btn btn-outline-primary btn-lg">
+            Login & Continue
+            <i class="bi bi-box-arrow-in-right ms-1"></i>
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Privacy note -->
+    <p class="mt-4 mt-lg-5 small text-muted text-center">
+      <i class="bi bi-shield-check me-1"></i>
+      Anonymous reports are never traced or linked to personal information.
+    </p>
+
+  </div>
+</section>
+
+<!-- ===================== -->
+<!-- TRACK CTA -->
+<!-- ===================== -->
+<section class="section-y bg-white">
+  <div class="container">
+    <div class="cta-block p-3 p-md-5 text-center">
+
+      <h3 class="fw-bold mb-2 h4">
+        Need to track a submitted case?
+      </h3>
+
+      <p class="text-muted mb-4">
+        Use your reference code to check progress and updates.
+      </p>
+
+      <a href="{% url 'track_case' %}" class="btn btn-primary btn-lg">
+        Track a Case
+        <i class="bi bi-search ms-1"></i>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
